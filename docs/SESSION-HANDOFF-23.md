@@ -118,8 +118,17 @@ LLVM and Proton. Order:
    build (`0936799b`), `gnu_toolchain.config` (GNU ld, no LTO, no RELR;
    `39076454`), LZ4 without its never-built GCC fast loop (`91f80cf7`), a
    clang-only warning flag (`aa5f0d0f`), and `ARCH_SUPPORTS_INT128` only for GCC 5+
-   as upstream `fb8722735f50` (`9474967d`). The link failed before that last fix;
-   run 51397591435 tests it. Not booted.
+   as upstream `fb8722735f50` (`9474967d`). **Run 51397591435
+   builds completely.** Against the Proton build of the same tree: only compiler and
+   linker options differ in `.config`, same exported symbols, all 327 driver match
+   strings present. 56.5 MB in memory, clear of the initrd (`0x89000000`) and
+   reserved regions. **Boot test pending**, in recovery (`N`, `K` as below):
+
+   ```sh
+   sh $K/flash-boot-image.sh $N/boot-conv-gcc.img 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 53624832
+   # back to the working kernel:
+   sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b 53825536
+   ```
 2. **Google clang + GNU binutils**, no LTO, as most Android 10/11 ports. Run
    39165242393 failed because GNU as 4.9 rejects the tree's clang `-march` flags.
 3. **Fallback, custom, needs the owner's OK:** Proton clang 13 through the
