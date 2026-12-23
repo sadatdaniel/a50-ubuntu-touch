@@ -58,8 +58,11 @@ Rootfs `f9c29f23…` (v532, archived in
 makes 14 of our 20 packages obsolete. `tar` and `waydroid` stay. The four Lomiri
 packages go too: MR 331 covers the window state, but the "Restart with several
 apps open" fix is not upstream yet (draft 9), so expect that bug until it lands.
-This is a large shell change: keep the current system image as rollback, and
-recheck scaling, Recents, cutouts, camera, Waydroid and login.
+This is a large shell change. Rollback: before the OTA, in recovery, copy the
+system partition to `/data/a50-ota-test/system-ota3.img` with `dd` and compare
+hashes (5.1 GiB; 85 GB free). OTA 3 can also be reinstalled from
+`inputs-20261017`. Method and test recovery: [065](experiments/065-system-partition-ota.md).
+Recheck scaling, Recents, cutouts, camera, Waydroid and login.
 
 ## Upstream state
 
