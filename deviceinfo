@@ -105,7 +105,7 @@ deviceinfo_kernel_source_branch="halium-a50-ut-llvm"
 #     `make ARCH=arm64 halium_a50_defconfig halium.config` in a bare environment
 #     differs from the boot-verified .config by exactly one line — the intended
 #     console=tty0.
-deviceinfo_kernel_defconfig="halium_a50_defconfig halium.config"
+deviceinfo_kernel_defconfig="halium_a50_defconfig halium.config gnu_toolchain.config"
 
 # [V] This device's bootloader (S-Boot) SILENTLY IGNORES the boot image header
 #     command line and merges its own from the device tree's bootargs. The
