@@ -9,11 +9,10 @@ Foundation or by Samsung. Built the way UBports community ports are built - a
 - and packaged as a single recovery-flashable zip, because this device has no
 fastboot.
 
-> **Development port, not a stable release.** Read the current
-> [validation status](docs/status.md) and [image integration gates](docs/experiments/059-image-package-integration.md)
-> before installing. Archived ZIPs predate recent fixes. The current test phone
-> takes photos; the video Stop correction still needs a complete Android image.
-> OTA and fingerprint enrolment are not ready.
+> **Development port, not a stable release.** Start at the
+> [current handoff](docs/SESSION-HANDOFF-23.md) and the [plan for becoming an
+> official UBports port](docs/official-port-plan.md). Published ZIPs predate the
+> current system-partition layout and recent fixes.
 
 ---
 
@@ -215,37 +214,29 @@ in [`docs/experiments/`](docs/experiments).
 - [x] Location sessions for apps (Pure Maps, uNav)
 - [x] **Waydroid** - Android 13 apps, with its own binder domain compiled in
 - [x] Sensors: accelerometer, proximity, light
-- [x] USB: ADB, MTP, charging
+- [x] USB: ADB, charging (MTP: see below)
+- [x] **Camera** - photos, video recording and playback, since GSI 1585
+- [x] **AppArmor** - app confinement enabled
+- [x] **Automatic sleep** - 22 and 20 days of uptime in Oct-Dec 2026, about 9% battery a day idle
 - [x] SSH (enable it in Settings, About, Developer mode)
 - [x] OpenStore, after the 26.04 libxml2 SONAME co-install
 - [x] Morph browser, including Google Maps
 
 ### Not working
 
-- [ ] **Camera in Ubuntu Touch.** The hardware, the kernel driver, Samsung's
-      HAL and libhybris all work - 16 preview and 33 picture sizes are read
-      correctly from Ubuntu Touch. The fault is upstream: `qtubuntu-camera`
-      0.5.1 implements only the legacy `QCameraViewfinderSettingsControl`,
-      while Qt 5.15 asks for `ViewfinderSettingsControl2`, so Qt gets an empty
-      resolution list, computes `QSize(-1,-1)` and segfaults.
-      **Waydroid's camera does work**, because it uses Android's Camera2 and
-      never touches Qt. [experiment 014](docs/experiments/014-camera.md)
+- [ ] **MTP file transfer.** Samsung's kernel MTP driver is incompatible with
+      Ubuntu Touch's `mtp-server`. A kernel with the standard driver is built
+      (a50-halium `--standard-mtp`) and awaits its device test.
 - [ ] **Fingerprint enrolment.** The panel's high-brightness mask layer is
       solved by a kernel patch and the TEE comes up, but Samsung's trustlet
       never brings the ET713 sensor out of reset, so the HAL never issues
       `INT_TRIGGER_INIT` and no DRDY interrupt is ever registered. This unit
       has no fingerprint calibration data under `/mnt/vendor/efs`, which may be
       the cause. [experiment 012](docs/experiments/012-fingerprint.md)
-- [ ] **AppArmor.** Not built - a kernel making it the default LSM did not
-      boot. App confinement is therefore absent, and two services
-      (`lomiri-location-service`, `biometryd`) run with their AppArmor caller
-      checks bypassed. **Treat this port as not security-hardened.**
-- [ ] **OTA updates.** `system-image.ubports.com` has no `a50` entry in any
-      channel - a 404, checked - so Settings, Updates will find nothing, by
-      construction. Updating the rootfs means reflashing, which wipes the
-      device; a new *kernel* does not. [`docs/UPDATING.md`](docs/UPDATING.md)
-      covers all three cases, and [`docs/UPSTREAMING.md`](docs/UPSTREAMING.md)
-      what it would take to get a channel.
+- [ ] **OTA updates.** Three local updates through UBports' own
+      `system-image-upgrader` worked and kept user data
+      ([065](docs/experiments/065-system-partition-ota.md)). Real updates need
+      an `a50` device on `system-image.ubports.com`, which has none yet.
 - [ ] Untested: Bluetooth HFP (calls over Bluetooth), wired headphones,
       earpiece routing, VoLTE, NFC.
 
@@ -276,8 +267,8 @@ surface from the first. Start Android apps from inside Android.
 
 ## Build it yourself
 
-Everything needed is in git, plus one thing that cannot be: Samsung's
-proprietary firmware blobs, which are extracted from the device itself.
+Everything needed is in git and the archived release inputs. The kernel loads
+Samsung's firmware from the phone's own `/vendor`, so no blobs are needed.
 
 ```sh
 git clone https://github.com/sadatdaniel/a50-ubuntu-touch
@@ -294,26 +285,20 @@ byte-identical `Image`.
 ```sh
 cd a50-halium
 docker build -t a50-halium-build build/
-# once, on the phone, for the eight proprietary blobs:
-#   ./build/extract-vendor-firmware.sh /tmp/a50-fw
-
-# --profile full is what this port ships: nine patches, the ABOX firmware
-# compiled in, RFKILL, and the anbox binder devices Waydroid needs.
-docker run --rm -v a50-ksrc:/src/kernel/src -v "$PWD:/src" -v /path/to/a50-fw:/fw \
-    a50-halium-build ./build/build-kernel.sh --profile full --firmware /fw --out /src/out
+# The options of the current device kernel. --runtime-firmware loads Samsung's
+# firmware from /vendor instead of compiling it in.
+docker run --rm -v a50-ksrc:/src/kernel/src -v "$PWD:/src" \
+    a50-halium-build ./build/build-kernel.sh --out /src/out --profile full \
+    --runtime-firmware --systempart --apparmor ubports --watchdog-freezer-fix \
+    --usb-otg-sleep-fix --usb-otg-core-reinit --wifi-sleep-fix \
+    --usb-configfs-fix --bluetooth-protocols --usb-supply-events \
+    --usb-pullup-state-fix
 
 # The donor supplies the boot header and the Halium initramfs; only the kernel
-# is replaced. Take boot.img from a50-halium's `a50-ubports-halium-*` release -
-# and note that --port refuses a donor belonging to the other port, because the
-# two ramdisks are not interchangeable.
-./build/make-boot-image.sh --port ubports --image out/Image --donor boot.img
+# is replaced. Use boot-rf2sp.img from the `inputs-20261017` release.
+./build/make-boot-image.sh --port ubports --image out/Image \
+    --donor boot-rf2sp.img --force-unknown-donor
 ```
-
-Checked, not assumed: repacking the published `boot.img` with the published
-`Image` reproduces `90c281f8…` byte for byte, and a clean `--profile full`
-build on a wiped source tree reproduces `Image` `04b2442d…`. So a third party
-needs only this repository, a50-halium, the public kernel fork and one release
-asset — plus the eight firmware blobs, which come off their own phone.
 
 The kernel tree cannot be checked out on Windows (`aux.c` is a reserved name)
 and an NTFS checkout mangles its symlinks - build with the source on a Docker

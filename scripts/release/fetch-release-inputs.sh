@@ -1,12 +1,12 @@
 #!/bin/bash
 # Restore archived build inputs from a GitHub release into dl/, so a fresh
 # checkout can build without the expired upstream artifacts.
-# Usage: fetch-release-inputs.sh [TAG]   (default inputs-20261017)
+# Usage: fetch-release-inputs.sh [TAG]   (default inputs-20261223)
 # Result: dl/halium_halium_arm64-<build>.tar.xz, dl/rootfs-*.tar.xz and
 # dl/validated-packages/ holding exactly the archives named in the lock.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-TAG=${1:-inputs-20261017}
+TAG=${1:-inputs-20261223}
 BASE="https://github.com/sadatdaniel/a50-ubuntu-touch/releases/download/$TAG"
 DL="$HERE/dl"; STAGE="$DL/release-$TAG"
 mkdir -p "$STAGE"

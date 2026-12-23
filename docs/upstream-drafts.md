@@ -6,14 +6,16 @@ These are ready-to-post texts. Status column is updated when posted.
 
 | # | Target | Status |
 |---|---|---|
-| 1 | rootfs-builder-debos: missing `qml-module-lomiri-action` (camera) | draft |
-| 2 | rootfs-builder-debos: missing `libexiv2-27-compat` (camera) | draft |
+| 1 | rootfs-builder-debos: missing `qml-module-lomiri-action` (camera) | not needed: in the rootfs since December |
+| 2 | rootfs-builder-debos: missing `libexiv2-27-compat` (camera) | not needed: camera app uses libexiv2 28 |
 | 3 | rootfs-builder-debos: console-setup cache mtimes on RO root | draft |
-| 4 | lomiri-system-settings: lock-security page QtQuick import | draft |
-| 5 | Launchpad #2166326: tar on kernels without openat2 | draft (comment) |
+| 4 | lomiri-system-settings: lock-security page QtQuick import | not needed: upstream returned to RegExpValidator |
+| 5 | Launchpad #2166326: tar on kernels without openat2 | not needed: fix attached 11 Dec, awaiting sponsorship |
 | 6 | UBports waydroid packaging: `X-Lomiri-Single-Instance` | draft |
-| 7 | waydroid/waydroid#2357: close foreground_pipe descriptors | draft (PR) |
+| 7 | waydroid/waydroid#2357: close foreground_pipe descriptors | not needed: PR 2516 opened 19 Dec |
 | 8 | UBports porting team: tools-built kernel hangs with Google clang | draft (forum/Matrix) |
+| 9 | lomiri: closeAllWindows iterates a list it modifies | draft (MR) |
+| 10 | lomiri: screenshot from the power dialog aborts the session | draft (MR) |
 
 ---
 
@@ -108,3 +110,22 @@ clang? Is there a supported way for a port to select a different clang in the
 tools (`deviceinfo_kernel_clang_*` only offers Google prebuilts)? Kernel branch
 and build evidence: github.com/sadatdaniel/android_kernel_samsung_exynos9610_mint
 (`halium-a50-ut-llvm`), a50-ubuntu-touch docs/SESSION-HANDOFF-22.md.
+
+## 9. lomiri: closeAllWindows() iterates a list that close() modifies (MR)
+
+`TopLevelWindowModel::closeAllWindows()` loops over `m_windowModel` while
+`win.window->close()` can synchronously remove entries (still so on main,
+23 Dec 2026). With several apps open, Restart from the power dialog crashed
+Lomiri on the Galaxy A50. Snapshot the window ids, look each one up again before
+closing it, and emit `closedAllWindows()` only after the loop. Patch:
+`scripts/experiments/lomiri-close-all-windows.patch` (based on 0.6.2; rebase
+first). Tested with four apps open, twice, with zero Lomiri restarts.
+
+## 10. lomiri: taking a screenshot from the power dialog aborts the session (MR)
+
+In `qml/Components/Dialogs.qml` the Screenshot button calls `powerDialog.hide()`
+inside its own `onClicked`, destroying QML content whose handler is still on the
+stack ("Object destroyed while one of its QML signal handlers is in progress");
+the session later aborts in `QQmlData::destroyed`. Deferring both calls with
+`Qt.callLater` fixes it. Patch:
+`scripts/experiments/lomiri-screenshot-dialog-defer.patch`.

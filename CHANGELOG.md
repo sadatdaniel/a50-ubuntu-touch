@@ -9,7 +9,7 @@
   `fetch-release-inputs.sh` restores `dl/` on a fresh checkout.
 - Waydroid camera provider loop stopped by a system-overlay `.rc` (061);
   container daemon fd leak (waydroid#2357) fixed by a byte-reproducible package (062).
-- See [handoff 22](docs/SESSION-HANDOFF-22.md).
+- See [handoff 23](docs/SESSION-HANDOFF-23.md).
 
 ## 2026-10-10 — adopt existing upstream display corrections
 

@@ -1,6 +1,6 @@
-# Current session handoff 22 — 17 October 2026
+# Session handoff 22 — 17–20 October 2026 (history)
 
-Start new work here. Handoffs 21 and older are history only. Verify live phone
+Superseded by [handoff 23](SESSION-HANDOFF-23.md). Verify live phone
 and disk state before acting; nothing below is a substitute for checking.
 
 ## Goal

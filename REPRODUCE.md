@@ -1,7 +1,7 @@
 # Reproducing this port from nothing but GitHub
 
 > **Current state, 17 October 2026:** start from
-> [handoff 22](docs/SESSION-HANDOFF-22.md). The September installer zips
+> [handoff 23](docs/SESSION-HANDOFF-23.md). The September installer zips
 > below predate the later kernel (aa17), package and Waydroid fixes; do not use
 > them for a new install. Build inputs (GSI, rootfs, locked packages) and every
 > kernel build are archived in GitHub releases and restored with

@@ -48,13 +48,13 @@ operating_systems:
           - core:download:
               group: "firmware"
               files:
-                - url: "@RECOVERY_URL@"
+                - url: "https://github.com/sadatdaniel/a50-ubuntu-touch/releases/download/inputs-20261017/recovery-rf2-h14-572d.img"
                   checksum:
-                    sum: "@RECOVERY_SHA@"
+                    sum: "b2c752555ae7767db423a75593840d42f7ae5ff56ae2f23b795b9b282531355c"
                     algorithm: "sha256"
-                - url: "@BOOT_URL@"
+                - url: "https://github.com/sadatdaniel/a50-ubuntu-touch/releases/download/inputs-20261017/boot-rf2sp.img"
                   checksum:
-                    sum: "@BOOT_SHA@"
+                    sum: "dc71ee9c6cc8890847ecfe83f14cf623fe9d7155ea40c3594ae3520ee885da51"
                     algorithm: "sha256"
       - actions:
           - core:user_action:
@@ -63,10 +63,10 @@ operating_systems:
           - heimdall:flash:
               partitions:
                 - partition: "BOOT"
-                  file: "@BOOT_FILE@"
+                  file: "boot-rf2sp.img"
                   group: "firmware"
                 - partition: "RECOVERY"
-                  file: "@RECOVERY_FILE@"
+                  file: "recovery-rf2-h14-572d.img"
                   group: "firmware"
       - actions:
           - core:user_action:

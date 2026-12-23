@@ -14,14 +14,15 @@ tarball. The locked package cohort is a bridge, not a release mechanism.
    Status 19 Oct: config identical (branch `halium-a50-ut-llvm`); the tools'
    build compiles but hangs before the first printk with clang 11 and 12. The
    integrated assembler, LTO and the LLVM build-fix commits are ruled out
-   (handoff 22). Testing clang 14 (`r450784e`).
+   (handoff 22). Clang 14 and `-O2` hang too (20 Oct); needs the porting team (draft 8).
 2. **Cohort reduced to zero** (table below).
 3. **Device repo in community-ports layout**: `.gitlab-ci.yml` including
    `gsi-port-ci.yml`, `deviceinfo`, `overlay/`, `ramdisk-recovery-overlay/`.
    The repo already has these; the CI include and the tools pin remain.
 4. **Unified recovery from the tools** (`deviceinfo_use_unified_recovery`, set);
    depends on gate 1, because recovery.img carries the tools' kernel.
-5. **Installer config** draft (`installer/a50.yml`, modelled on the official
+5. **Installer config** draft: `installer/ubports-a50.yml` passes the official
+   schema validator (23 Dec); Heimdall flashing is untested (modelled on the official
    Samsung `herolte.yml`: heimdall BOOT+RECOVERY, recovery, `systemimage:install`).
 6. **Contact the UBports porting team** (owner) to add `a50` to the
    system-image server and CI; then PRs to `ubports/installer-configs` and the
@@ -29,16 +30,18 @@ tarball. The locked package cohort is a bridge, not a release mechanism.
 
 ## Cohort → upstream
 
-| Package(s) | Why we carry it | Route out |
+Checked 23 December against the official rootfs v532 (`f9c29f23…`).
+
+| Package(s) | State upstream | Action |
 |---|---|---|
-| lomiri, -common, -greeter, -private `+a50state.4` | Restart/Recents/reopen window-state fixes (exps 053–055) | Upstream Lomiri: MR 330 merged; MR 331 (mariogrip, window state) open. Rebase on upstream, submit the remainder |
-| lomiri-system-settings + 2 libs `+a50qtquick.1` | QtQuick validator / lock-security regression (exp 039) | Submit MR to lomiri-system-settings |
-| tar `+a50openat2.1` | 26.04 tar fails on kernel 4.14 without openat2 (no ENOSYS fallback) | Ubuntu bug report against tar (affects all 4.x Halium ports) |
-| waydroid `+single-instance.2+fdclose.1` | Lomiri single-instance launcher; fd leak (waydroid#2357) | UBports waydroid packaging MR; upstream PR on waydroid#2357 |
-| qtmir ×3 pinned to `ac3ee9` (.83) | Validated version; rootfs has .84 (Mir→miroil migration) | Validate .84 on the A50; then drop the pin |
-| content-hub ×5 `f9f0ad` | Was newer than older rootfs | Already in current rootfs: drop |
-| libexiv2-27-compat | Camera/content ABI compatibility (exp 042) | Upstream report: add to rootfs seed |
-| lomiri-action-api ×2 | Camera app needs Qt5 `Lomiri.Action` (exp 066) | Upstream report drafted (`dl/upstream-lomiri-action-report.md`) |
+| lomiri-action-api ×2 | in the rootfs, same version | dropped |
+| content-hub ×5 | newer version in the rootfs | dropped |
+| lomiri-system-settings ×3 | upstream returned to `RegExpValidator`; fix not needed | dropped |
+| libexiv2-27-compat | camera app 4.2.1 links `libexiv2.so.28` | dropped |
+| qtmir ×3 (Mir 1) | replaced by `qtmir-qt5-mir2` | dropped; check scaling and Recents on the A50 |
+| lomiri ×4 `+a50state.4` | window state merged (MR 331); `closeAllWindows` fix missing | dropped; draft 9 |
+| tar `+a50openat2.1` | fix attached to LP #2166326, awaiting sponsorship | keep until released |
+| waydroid `+a50singleinstance.2+fdclose.1` | fd leak: PR 2516 open; single instance: draft 6 | keep |
 
 Device-tarball items (overlay, tmpfiles, recovery props, deviceinfo, systempart
 in the kernel config) already follow the conventional route.
