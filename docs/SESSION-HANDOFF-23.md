@@ -151,6 +151,17 @@ sh $K/flash-boot-image.sh $N/boot-conv-proton.img ed94107ae4d616c70ece792f07dd69
 sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 ed94107ae4d616c70ece792f07dd694d7a9feb58afa415f9fdc9f0a58a4efaeb 48240640
 ```
 
+## Gate 4: recovery image from the tools (do not flash yet)
+
+The `recovery.img` of run 51397591435 has the running kernel, but header version 0
+and no `recovery_dtbo`; the working `recovery-rf2-h14-572d.img` has header 1 and an
+8 MB one. The tools add it when a DTBO is configured (`make-bootimage.sh`). The
+guide offers `deviceinfo_dtbo` (compiled from the kernel source, preferred: no
+Samsung binary to publish) or `deviceinfo_prebuilt_dtbo`, both with
+`deviceinfo_skip_dtbo_partition="true"` so an OTA leaves the phone's own partition
+alone. Next: find the A50 overlays in the kernel tree, build, and compare with the
+TWRP dump's DTBO before any boot test.
+
 ## Power off and Restart with several apps open: goes upstream
 
 23 December, 18:05: Power off with six apps open restarted Lomiri instead (SIGSEGV,
