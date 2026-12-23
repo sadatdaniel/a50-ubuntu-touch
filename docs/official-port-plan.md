@@ -10,17 +10,16 @@ tarball. The locked package cohort is a bridge, not a release mechanism.
 
 ## Gates
 
-1. **Kernel builds and boots with the tools' Google clang** (`build.sh`).
-   Status 19 Oct: config identical (branch `halium-a50-ut-llvm`); the tools'
-   build compiles but hangs before the first printk with clang 11 and 12. The
-   integrated assembler, LTO and the LLVM build-fix commits are ruled out
-   (handoff 22). Clang 14 and `-O2` hang too (20 Oct); needs the porting team (draft 8).
+1. **Kernel builds and boots with the standard tools** (`build.sh`): **done,
+   23 December 2026**, with the tools' GCC 4.9 as the guide and the Galaxy S7 port do.
+   Boots, zero failed units, camera, sound, Waydroid and sleep work; GPS fix and
+   Bluetooth audio still to confirm. Google clang 11, 12 and 14 hang.
 2. **Cohort reduced to zero** (table below).
 3. **Device repo in community-ports layout**: `.gitlab-ci.yml` including
    `gsi-port-ci.yml`, `deviceinfo`, `overlay/`, `ramdisk-recovery-overlay/`.
    The repo already has these; the CI include and the tools pin remain.
 4. **Unified recovery from the tools** (`deviceinfo_use_unified_recovery`, set);
-   depends on gate 1, because recovery.img carries the tools' kernel.
+   builds, but still needs a recovery DTBO (`deviceinfo_dtbo`); not boot-tested.
 5. **Installer config** draft: `installer/ubports-a50.yml` passes the official
    schema validator (23 Dec); Heimdall flashing is untested (modelled on the official
    Samsung `herolte.yml`: heimdall BOOT+RECOVERY, recovery, `systemimage:install`).

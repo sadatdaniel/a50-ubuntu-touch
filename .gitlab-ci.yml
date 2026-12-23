@@ -10,10 +10,9 @@
 # commit, so builds stay reproducible.
 #
 # Kernel: build.sh builds deviceinfo_kernel_source (halium-a50-ut-llvm) with the
-# tools' Google clang. That kernel currently hangs before the first printk on
-# this device (docs/SESSION-HANDOFF-22.md); until that is fixed this pipeline is
-# a compile check, and releases come from scripts/release/ with a50-halium's
-# boot-verified kernel.
+# tools' GCC 4.9 and GNU ld, like the Samsung port samsung-exynos8890. Its boot.img
+# is boot-verified on the SM-A505F (2026-12-23, docs/SESSION-HANDOFF-23.md).
+# Google's clang 11, 12 and 14 build kernels that hang before the first printk.
 include:
     - https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools/-/raw/main/gsi-port-ci.yml
 

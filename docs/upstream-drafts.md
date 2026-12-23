@@ -13,7 +13,7 @@ These are ready-to-post texts. Status column is updated when posted.
 | 5 | Launchpad #2166326: tar on kernels without openat2 | not needed: fix attached 11 Dec, awaiting sponsorship |
 | 6 | UBports waydroid packaging: `X-Lomiri-Single-Instance` | draft |
 | 7 | waydroid/waydroid#2357: close foreground_pipe descriptors | not needed: PR 2516 opened 19 Dec |
-| 8 | UBports porting team: tools-built kernel hangs with Google clang | draft (forum/Matrix) |
+| 8 | UBports porting team: tools-built kernel hangs with Google clang | not needed: the tools' GCC build boots (23 Dec) |
 | 9 | lomiri: closeAllWindows iterates a list it modifies | draft (MR) |
 | 10 | lomiri: screenshot from the power dialog aborts the session | draft (MR) |
 | 11 | lxc-android-config: apparmor.service fails without `build_number` | draft (issue/MR) |

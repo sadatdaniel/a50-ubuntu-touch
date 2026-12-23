@@ -127,8 +127,9 @@ LLVM and Proton. Order:
    Owner confirms touch, sound, camera photo and video, Gallery playback and
    Waydroid. Bluetooth is up and a low-energy scan sees devices; pairing is not
    tested yet. The GNSS firmware loads; no satellite fix indoors, so Weather has no
-   location. Not suspended yet (USB connected): compare `CLOCK_BOOTTIME` with
-   `CLOCK_MONOTONIC` for the time asleep. A "format not supported" video was an
+   location. **Sleep works:** 124.5 of 155.8 minutes asleep after
+   unplugging, no restart (`CLOCK_BOOTTIME` minus `CLOCK_MONOTONIC`). Battery 99% to
+   95% in that time with some use; compare a full idle night with the earlier 9% a day. A "format not supported" video was an
    unfinished 3 October recording from before the camera fix. Commands, in recovery (`N`, `K` as below):
 
    ```sh

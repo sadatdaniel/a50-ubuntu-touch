@@ -2,6 +2,9 @@
 
 Start new work with [session handoff 23](SESSION-HANDOFF-23.md). Entries below are history, newest first; links to older handoffs inside them are historical.
 
+23 December, evening: **the kernel built by the standard UBports tools boots**
+(GCC 4.9, gate 1). It is on the phone and is now the default in `deviceinfo`.
+
 23 December: fingerprint support is closed (owner's decision). Overlay fixes and
 the standard-MTP kernel are installed: zero failed units, MTP file copy verified
 both ways, sound and wake-up confirmed by the owner. The carried packages fell
