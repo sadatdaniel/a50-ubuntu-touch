@@ -112,7 +112,14 @@ tools' GCC; most Android 10/11 ports use Google clang with GNU binutils and no L
 None of 15 checked brings its own compiler. We had only tried Google clang with
 LLVM and Proton. Order:
 
-1. **GCC** (branch `conventional-gcc`), as the guide and the S7 port.
+1. **GCC** (branch `conventional-gcc`), as the guide and the S7 port. All files
+   compile with the tools' GCC 4.9 after small fixes in `halium-a50-ut-llvm`:
+   `-mcpu` through `cc-option` (`a4cd439a`), `-Wno-error` as in the tree's own
+   build (`0936799b`), `gnu_toolchain.config` (GNU ld, no LTO, no RELR;
+   `39076454`), LZ4 without its never-built GCC fast loop (`91f80cf7`), a
+   clang-only warning flag (`aa5f0d0f`), and `ARCH_SUPPORTS_INT128` only for GCC 5+
+   as upstream `fb8722735f50` (`9474967d`). The link failed before that last fix;
+   run 51397591435 tests it. Not booted.
 2. **Google clang + GNU binutils**, no LTO, as most Android 10/11 ports. Run
    39165242393 failed because GNU as 4.9 rejects the tree's clang `-march` flags.
 3. **Fallback, custom, needs the owner's OK:** Proton clang 13 through the
