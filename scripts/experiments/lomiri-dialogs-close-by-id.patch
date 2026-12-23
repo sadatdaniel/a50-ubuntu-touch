@@ -1,0 +1,86 @@
+diff --git a/qml/Components/Dialogs.qml b/qml/Components/Dialogs.qml
+index 137a474..d523e47 100644
+--- a/qml/Components/Dialogs.qml
++++ b/qml/Components/Dialogs.qml
+@@ -56,9 +56,36 @@ MouseArea {
+     }
+ 
+     property var doOnClosedAllWindows: function() {}
++    // a50: TopLevelWindowModel::closeAllWindows() walks the list that close()
++    // shrinks, and crashes with several apps open. Close the windows by id here;
++    // on an empty list the original call only emits closedAllWindows().
++    property bool closingAllWindows: false
++    function closeAllWindows() {
++        closingAllWindows = true;
++        var ids = [];
++        for (var i = 0; i < topLevelSurfaceList.count; i++) {
++            ids.push(topLevelSurfaceList.idAt(i));
++        }
++        ids.forEach(function(id) {
++            var index = topLevelSurfaceList.indexForId(id);
++            if (index >= 0) {
++                topLevelSurfaceList.windowAt(index).close();
++            }
++        });
++        finishClosingAllWindows();
++    }
++    function finishClosingAllWindows() {
++        if (closingAllWindows && topLevelSurfaceList.count === 0) {
++            closingAllWindows = false;
++            Qt.callLater(function() { topLevelSurfaceList.closeAllWindows(); });
++        }
++    }
+     Connections {
+         target: topLevelSurfaceList
+ 
++        function onCountChanged() {
++            finishClosingAllWindows();
++        }
+         function onClosedAllWindows() {
+             doOnClosedAllWindows();
+         }
+@@ -240,7 +267,7 @@ MouseArea {
+                             rebootDialog.hide();
+                         }
+                     }(lomiriSessionService, rebootDialog);
+-                    topLevelSurfaceList.closeAllWindows();
++                    root.closeAllWindows();
+                 }
+                 color: theme.palette.normal.negative
+                 Component.onCompleted: if (root.hasKeyboard) forceActiveFocus(Qt.TabFocusReason)
+@@ -265,7 +292,7 @@ MouseArea {
+                             root.powerOffClicked();
+                         }
+                     }(root, powerDialog);
+-                    topLevelSurfaceList.closeAllWindows();
++                    root.closeAllWindows();
+                 }
+                 color: theme.palette.normal.negative
+                 Component.onCompleted: if (root.hasKeyboard) forceActiveFocus(Qt.TabFocusReason)
+@@ -280,7 +307,7 @@ MouseArea {
+                             powerDialog.hide();
+                         }
+                     }(lomiriSessionService, powerDialog);
+-                    topLevelSurfaceList.closeAllWindows();
++                    root.closeAllWindows();
+                 }
+             }
+             Button {
+@@ -294,7 +321,7 @@ MouseArea {
+                             powerDialog.hide();
+                         }
+                     }(lomiriSessionService, powerDialog);
+-                    topLevelSurfaceList.closeAllWindows();
++                    root.closeAllWindows();
+                 }
+             }
+             Button {
+@@ -352,7 +379,7 @@ MouseArea {
+                     lomiriSessionService.endSession();
+                 }
+             }(lomiriSessionService);
+-            topLevelSurfaceList.closeAllWindows();
++            root.closeAllWindows();
+         }
+     }
+ }

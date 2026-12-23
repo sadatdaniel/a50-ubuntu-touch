@@ -39,7 +39,7 @@ Checked 23 December against the official rootfs v532 (`f9c29f23…`).
 | lomiri-system-settings ×3 | upstream returned to `RegExpValidator`; fix not needed | dropped |
 | libexiv2-27-compat | camera app 4.2.1 links `libexiv2.so.28` | dropped |
 | qtmir ×3 (Mir 1) | replaced by `qtmir-qt5-mir2` | dropped; check scaling and Recents on the A50 |
-| lomiri ×4 `+a50state.4` | window state merged (MR 331); `closeAllWindows` fix missing | dropped; draft 9 |
+| lomiri ×4 `+a50state.4` | window state merged (MR 331); `closeAllWindows` fix missing | dropped; worked around in the overlay's `Dialogs.qml`; draft 9 |
 | tar `+a50openat2.1` | fix attached to LP #2166326, awaiting sponsorship | keep until released |
 | waydroid `+a50singleinstance.2+fdclose.1` | fd leak: PR 2516 open; single instance: draft 6 | keep |
 
