@@ -19,7 +19,7 @@ Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI
 19 Nov–9 Dec. Both ended in an orderly power-off at 2% battery. Idle drain
 2–9 December: 65% to 2%, about 9% a day.
 
-## Found and fixed in the repo today, not yet on the phone
+## Found and fixed in the repo today, installed 23 December
 
 | Problem | Cause | Fix |
 |---|---|---|
@@ -31,7 +31,27 @@ Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI
 
 `build-device-tarball.sh` now checks links, modes and paths on its own output.
 
-## Next: one recovery session (owner present, battery at least 40%)
+## Recovery session, 23 December 17:35: overlay and MTP kernel installed
+
+The steps below ran without errors (57 files backed up, 16 added). First boot:
+`systemctl is-system-running` = running, **zero failed units**, GPS helper
+active, all A50 units loaded from `/usr/lib/systemd`, sound sinks present,
+AppArmor Y, no kernel warnings. `/dev/mtp_usb` is `root:plugdev` and
+`mtp-server` runs. Windows loaded its MTP driver in mode `mtp` (1209:0002).
+The server hides storage until the phone is unlocked (`server.cpp`).
+**Still open:** file copy while unlocked, sound, suspend, GPS fix (owner).
+
+- A PC that saw the old kernel in `mtp_adb` mode (1209:0003) keeps "no MTP
+  descriptor" for that ID: `HKLM\SYSTEM\CurrentControlSet\Control\usbflags\120900030414`,
+  `osvc = 00 00`. Not a phone fault; other PCs are unaffected.
+- To test `mtp` mode (no ADB) remotely, first start a `systemd-run --user
+  --on-active=80` timer that sets `charging_only_adb` again.
+- Leftover from an old experiment, harmless:
+  `/etc/systemd/system/waydroid-container.service.d/50-a50-nocamera.conf` calls a
+  helper that no longer exists. Remove it from
+  `/data/system-data` in the next recovery session.
+
+### Steps used
 
 Staged in `/home/phablet/a50-next` (recovery: `/data/user-data/phablet/a50-next`):
 `boot-mtp.img` `bf3ed57b…`, `overlay-system.tar` `f3b67917…`,
