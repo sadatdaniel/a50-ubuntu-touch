@@ -23,7 +23,8 @@ tarball. The locked package cohort is a bridge, not a release mechanism.
 5. **Installer config** draft: `installer/ubports-a50.yml` passes the official
    schema validator (23 Dec); Heimdall flashing is untested (modelled on the official
    Samsung `herolte.yml`: heimdall BOOT+RECOVERY, recovery, `systemimage:install`).
-6. **Contact the UBports porting team** (owner) to add `a50` to the
+6. **Contact the UBports porting team** (owner; text ready in
+   [porting-team-message.md](porting-team-message.md)) to add `a50` to the
    system-image server and CI; then PRs to `ubports/installer-configs` and the
    devices website.
 
