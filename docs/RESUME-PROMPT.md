@@ -15,4 +15,4 @@ On a fresh checkout restore inputs with `scripts/release/fetch-release-inputs.sh
 Preserve Samsung vendor and `a50-halium/out-aa*`. Do not flash a kernel
 unless the owner is present. Do not provision paid compute or touch other
 projects' Docker data without approval. Ask the owner for physical or sudo
-steps only when a concrete test is armed. Fingerprint last.
+steps only when a concrete test is armed. Fingerprint is closed; do not work on it.

@@ -224,18 +224,17 @@ in [`docs/experiments/`](docs/experiments).
 
 ### Not working
 
-- [ ] **Fingerprint enrolment.** The panel's high-brightness mask layer is
-      solved by a kernel patch and the TEE comes up, but Samsung's trustlet
-      never brings the ET713 sensor out of reset, so the HAL never issues
-      `INT_TRIGGER_INIT` and no DRDY interrupt is ever registered. This unit
-      has no fingerprint calibration data under `/mnt/vendor/efs`, which may be
-      the cause. [experiment 012](docs/experiments/012-fingerprint.md)
 - [ ] **OTA updates.** Three local updates through UBports' own
       `system-image-upgrader` worked and kept user data
       ([065](docs/experiments/065-system-partition-ota.md)). Real updates need
       an `a50` device on `system-image.ubports.com`, which has none yet.
 - [ ] Untested: Bluetooth HFP (calls over Bluetooth), wired headphones,
       earpiece routing, VoLTE, NFC.
+
+### Not supported
+
+- **Fingerprint reader.** Closed on 23 December 2026; no further work is planned.
+  Use a PIN or passphrase. Findings: [experiment 012](docs/experiments/012-fingerprint.md).
 
 ### Waydroid
 

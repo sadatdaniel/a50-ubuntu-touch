@@ -25,7 +25,7 @@ reproduction, validation and rollback for every fix, and publish the scripts.
 | Camera/video and audio | **Fixed upstream:** Halium PR 84 merged; GSI 1585 pinned. Owner confirms record → Stop → playback, sound and lock screen from a cold boot without temporary mounts ([063](experiments/063-gsi-1585-camera.md)) | Repeat recordings and after reboot; call/Bluetooth/sleep audio on 1585; confirm in the clean candidate image |
 | Notifications | Fresh installation has qml-module-lomiri-notifications 1.4.0 (September 21 build), push service 0.100.3 and live shell notification interface; end-to-end test outstanding | Delivery while awake/asleep, wake behavior and application permissions |
 | Charging estimate | User reports inaccurate lock-screen time to full; low priority | Compare lock-screen, indicator and battery-provider values at the same time; fix the responsible layer using upstream behavior |
-| Fingerprint | Driver and enrollment path exist; successful capture/enrollment unproven | Investigate last; preserve calibration and trusted firmware; advertise unavailable unless verified |
+| Fingerprint | **Closed by the owner, 23 December 2026: not supported** ([012](experiments/012-fingerprint.md)) | None |
 
 The conventional calendar-timer workaround passed auto9. Clean setup now renders after experiments 034–036; complete onboarding and a second boot,
 then rerun confinement and suspend startup on the fresh image. Waydroid is now initialized from fresh official images; complete its lifecycle
@@ -62,7 +62,7 @@ Relevant evidence: [offline build](experiments/024-offline-release-build.md),
    installer flow. See [OTA finalization](ota-finalization.md).
 6. Wipe/install the candidate built from recorded inputs and test the checklist
    from first boot, with no manual repair scripts. Repeat key checks after OTA.
-7. Finish remaining functional/soak checks, with fingerprint last; publish final
+7. Finish remaining functional/soak checks; publish final
    developer handoff documents once the checklist is resolved.
 
 Shared bugs should be fixed upstream. Until accepted fixes reach compatible

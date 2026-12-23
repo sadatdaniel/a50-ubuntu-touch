@@ -8,8 +8,8 @@ Check the live phone and disk before acting.
 An official UBports community port of Ubuntu Touch 26.04 for the Galaxy A50
 (SM-A505F, Halium 11): UBports Installer, system-image OTA, everything
 rebuildable from GitHub. Gates: [official-port-plan](official-port-plan.md).
-Samsung vendor stays intact. Fingerprint is last; `agent.md` and
-`first_contact.md` wait until the checklist is resolved.
+Samsung vendor stays intact. Fingerprint is closed by the owner
+(23 December): not supported, no further work. `agent.md` and `first_contact.md` wait until the checklist is resolved.
 
 ## Phone, 23 December
 
