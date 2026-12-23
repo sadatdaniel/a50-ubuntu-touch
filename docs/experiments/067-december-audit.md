@@ -28,7 +28,8 @@ container test including refusal cases and a byte-exact undo.
 (`/dev/usb_mtp_gadget`, private ioctls), so the server failed in a loop on every
 connection. Turning `CONFIG_USB_ANDROID_SAMSUNG_MTP` off builds the standard
 `f_mtp.c`. CI build 51357676686; symbols differ from the running kernel only in
-MTP code. Boot image `bf3ed57b…`. **Device test pending.**
+MTP code. Boot image `bf3ed57b…`. **Device test passed, 23 December:** 5 MiB copied both
+ways with Windows, hashes equal; zero failed units.
 
 ## December rootfs
 

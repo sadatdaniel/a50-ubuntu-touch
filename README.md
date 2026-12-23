@@ -214,7 +214,7 @@ in [`docs/experiments/`](docs/experiments).
 - [x] Location sessions for apps (Pure Maps, uNav)
 - [x] **Waydroid** - Android 13 apps, with its own binder domain compiled in
 - [x] Sensors: accelerometer, proximity, light
-- [x] USB: ADB, charging (MTP: see below)
+- [x] USB: ADB, charging, MTP file transfer (checked with Windows)
 - [x] **Camera** - photos, video recording and playback, since GSI 1585
 - [x] **AppArmor** - app confinement enabled
 - [x] **Automatic sleep** - 22 and 20 days of uptime in Oct-Dec 2026, about 9% battery a day idle
@@ -224,9 +224,6 @@ in [`docs/experiments/`](docs/experiments).
 
 ### Not working
 
-- [ ] **MTP file transfer.** Samsung's kernel MTP driver is incompatible with
-      Ubuntu Touch's `mtp-server`. A kernel with the standard driver is built
-      (a50-halium `--standard-mtp`) and awaits its device test.
 - [ ] **Fingerprint enrolment.** The panel's high-brightness mask layer is
       solved by a kernel patch and the TEE comes up, but Samsung's trustlet
       never brings the ET713 sensor out of reset, so the HAL never issues

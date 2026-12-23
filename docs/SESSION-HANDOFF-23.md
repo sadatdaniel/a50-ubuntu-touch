@@ -39,7 +39,11 @@ active, all A50 units loaded from `/usr/lib/systemd`, sound sinks present,
 AppArmor Y, no kernel warnings. `/dev/mtp_usb` is `root:plugdev` and
 `mtp-server` runs. Windows loaded its MTP driver in mode `mtp` (1209:0002).
 The server hides storage until the phone is unlocked (`server.cpp`).
-**Still open:** file copy while unlocked, sound, suspend, GPS fix (owner).
+**MTP confirmed:** 5 MiB copied from Windows to the unlocked phone and back in 7 s,
+SHA-256 equal on PC, phone and return copy. The owner confirms sound and wake-up.
+The setting is now in both kernel branches (`halium-a50-ut` `215899d3`,
+`halium-a50-ut-llvm` `8bc99d50`). **Still open:** GPS fix outdoors, suspend
+without USB, Windows shows the phone as "Generic Device".
 
 - A PC that saw the old kernel in `mtp_adb` mode (1209:0003) keeps "no MTP
   descriptor" for that ID: `HKLM\SYSTEM\CurrentControlSet\Control\usbflags\120900030414`,
