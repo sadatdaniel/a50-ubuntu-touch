@@ -17,6 +17,7 @@ These are ready-to-post texts. Status column is updated when posted.
 | 9 | lomiri: closeAllWindows iterates a list it modifies | draft (MR) |
 | 10 | lomiri: screenshot from the power dialog aborts the session | draft (MR) |
 | 11 | lxc-android-config: apparmor.service fails without `build_number` | draft (issue/MR) |
+| 12 | mateosalta/cuddly-bassoon (YouTube app): far too large on Mir 2 | draft (issue) |
 
 ---
 
@@ -141,3 +142,12 @@ made by `prepare-fake-ota.sh` (halium-generic-adaptation-build-tools), the
 documented local OTA test. Suggested fix: return 0 in that branch, and let
 `prepare-fake-ota.sh` write `build_number` as system-image-server does. Seen with
 `1.1+0~20261124120128.51+ubports26.04.1~1.gbpa169c1` on the Galaxy A50.
+
+## 12. YouTube app: everything is about 2.5 times too large on Ubuntu Touch 26.04 (Mir 2)
+
+Repository: `mateosalta/cuddly-bassoon`. Version 7 from the OpenStore sets
+`QT_SCALE_FACTOR` to `2.5` (visible in the binary; `main.cpp` on GitHub has a
+similar line commented out). On 26.04 Lomiri runs on Mir 2 and clients get their
+scale from the Wayland output, 2.625 on the Galaxy A50, so the app is scaled
+twice. Suggested fix: do not set `QT_SCALE_FACTOR` when `GRID_UNIT_PX` is unset;
+the Mir 2 session wrapper removes that variable, Mir 1 sessions still have it.

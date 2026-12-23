@@ -87,7 +87,18 @@ a new upstream pre-start check exits 1 without it (draft 11).
 phone from recovery by adding `build_number: 4` to `/etc/system-image/channel.ini`
 on the system partition: zero failed units, profiles enforcing, no denials. Next local OTA: `BUILD_NUMBER=5`.
 User data compared as root before and after: identical counts. **Owner checks
-open:** size and cutout, Recents, camera, Waydroid, sound, sleep.
+passed 23 December:** size and cutout, Recents, camera, Waydroid, sound, screen
+off and wake. Logs: no failed unit, crash or kernel warning; click apps run in
+enforce mode. Not tested: Restart with several apps open (draft 9), suspend with
+USB unplugged.
+
+- The `youtube-web` 7 click is far too large: its binary sets
+  `QT_SCALE_FACTOR=2.5`, on top of the 2.625 Wayland scale of Mir 2. An app bug on
+  every Mir 2 device (draft 12); youtube.com in Morph is a workaround.
+- Reproducibility: `device_a50.tar.xz` rebuilt from a fresh public clone of
+  `54afb25` and the release images is byte-identical (`db3b79a1…`). The OTA
+  rootfs is rebuilt from pinned inputs but is not byte-identical (timestamps,
+  Python caches). Both installed files are in `inputs-20261223`.
 
 **Rollback:** `dd if=/data/a50-ota-test/system-ota3.img of=/dev/block/by-name/system
 bs=4M` in recovery; boot stays `boot-mtp.img`.

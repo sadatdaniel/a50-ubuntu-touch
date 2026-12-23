@@ -5,8 +5,8 @@ Start new work with [session handoff 23](SESSION-HANDOFF-23.md). Entries below a
 23 December: fingerprint support is closed (owner's decision). Overlay fixes and
 the standard-MTP kernel are installed: zero failed units, MTP file copy verified
 both ways, sound and wake-up confirmed by the owner. The carried packages fell
-from 20 to 2 on the official rootfs of the same day; OTA 4 is assembled, not
-installed. See [handoff 23](SESSION-HANDOFF-23.md) and
+from 20 to 2 on the official rootfs of the same day; OTA 4 (official
+rootfs of 23 December, Mir 2) is installed and passed the owner's checks. See [handoff 23](SESSION-HANDOFF-23.md) and
 [067](experiments/067-december-audit.md).
 
 Fresh-rootfs cohort gate, 16 October: PASS. After the owner's copy-only sudo export, all 18 locked archives install via native APT into official rootfs 809e340e with exactly 13 cohort changes, apt check clean and empty audit. The first run exposed that the image installer's `--no-download` blocks local archives, so its real install had never worked; it now disables sources instead. Same-day log check on the 6-day aa17 boot: no service restarts, core dumps or OOM, but Waydroid's camera provider has regressed into a 5-second restart loop (013 helper runs only once per container start). See [060](experiments/060-upstream-input-retention.md).

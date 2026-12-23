@@ -35,4 +35,5 @@ ways with Windows, hashes equal; zero failed units.
 
 Official v532 (`f9c29f23…`): Lomiri 0.6.90 on Mir 2, nested on
 `lomiri-system-compositor` through Wayland. The cohort falls from 20 packages to
-`tar` and `waydroid`. **Device test pending.**
+`tar` and `waydroid`. **Installed the same day as OTA 4 and confirmed by the owner**
+([handoff 23](../SESSION-HANDOFF-23.md)).

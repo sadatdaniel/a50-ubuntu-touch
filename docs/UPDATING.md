@@ -1,23 +1,21 @@
 # Updating and preserving A50 fixes
 
-Updated 11 October 2026. Ubuntu Touch 26.04 only; this port is still a
+Updated 23 December 2026. Ubuntu Touch 26.04 only; this port is still a
 development build. [OTA finalization](ota-finalization.md) and the
 [release backlog](release-validation-backlog.md) track the current evidence.
 
 ## Current update support
 
-Settings OTA is not enabled. A channel.ini naming A50 does not create a hosted
-device channel. Unified recovery and the system-layout candidate are only
-offline-checked; the currently booted clean installation uses /userdata/ubuntu.img.
-A release needs hardware-tested recovery, correctly packaged device/rootfs
-components, signature trust, maintained channel metadata and an installer flow.
+Updates install through UBports' unified recovery and `system-image-upgrader` on
+the system-partition layout. Four local updates have worked on the SM-A505F and
+kept user data; the last one moved to the official rootfs of 23 December (Mir 2).
+Method: [065](experiments/065-system-partition-ota.md) and
+[handoff 23](SESSION-HANDOFF-23.md).
 
-The next test installation is intended to validate every fix automatically from
-first boot. Preserve vendor and the known working recovery fallback. The user
-has authorized wiping this development installation, but retained userdata
-across subsequent OTA updates remains a separate release requirement. Do not
-promise either data preservation or routine destructive reflashing before the
-actual update path has been tested.
+Settings does not offer updates yet: `system-image.ubports.com` has no `a50`
+device, and the local updates are unsigned, so they need a test recovery that
+skips the signature check. Never ship that recovery. Hosted, signed updates come
+with the [official port](official-port-plan.md).
 
 ## Where fixes must live
 

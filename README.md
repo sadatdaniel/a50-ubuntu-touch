@@ -94,6 +94,11 @@ the USB kernel correction is awaiting a fresh boot test. Earlier release ZIPs
 predate these corrections. See [the clean startup record](docs/experiments/035-clean-startup-layout.md)
 and [release backlog](docs/release-validation-backlog.md) before testing.
 
+> The zips in Releases are from September 2026 and older than the status below.
+> There is no installer yet for the current system (official rootfs of 23
+> December, system-partition layout); it depends on the
+> [official port](docs/official-port-plan.md).
+
 Download the zip from
 [Releases](https://github.com/sadatdaniel/a50-ubuntu-touch/releases), copy it to
 the phone (SD card, internal storage, or `adb push` from TWRP), then:
@@ -224,7 +229,7 @@ in [`docs/experiments/`](docs/experiments).
 
 ### Not working
 
-- [ ] **OTA updates.** Three local updates through UBports' own
+- [ ] **OTA updates.** Four local updates through UBports' own
       `system-image-upgrader` worked and kept user data
       ([065](docs/experiments/065-system-partition-ota.md)). Real updates need
       an `a50` device on `system-image.ubports.com`, which has none yet.
