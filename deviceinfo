@@ -105,7 +105,7 @@ deviceinfo_kernel_source_branch="halium-a50-ut-llvm"
 #     `make ARCH=arm64 halium_a50_defconfig halium.config` in a bare environment
 #     differs from the boot-verified .config by exactly one line — the intended
 #     console=tty0.
-deviceinfo_kernel_defconfig="halium_a50_defconfig halium.config"
+deviceinfo_kernel_defconfig="halium_a50_defconfig halium.config gnu_toolchain.config"
 
 # [V] This device's bootloader (S-Boot) SILENTLY IGNORES the boot image header
 #     command line and merges its own from the device tree's bootargs. The
@@ -123,7 +123,9 @@ deviceinfo_kernel_cmdline="androidboot.selinux=permissive loop.max_part=7"
 #     every booting kernel of this device was built with. android11-gsi is the
 #     tools' default for Halium 11; recorded explicitly so the difference is
 #     visible rather than implicit.
-deviceinfo_kernel_clang_compile="true"
+# 2026-12-23: GCC, as the porting guide describes ("if you don't want to build
+#     with clang") and as the Samsung Exynos port samsung-exynos8890 does.
+deviceinfo_kernel_clang_compile="false"
 # 2026-10-18: android11-gsi/r383902 (clang 11) built the kernel that hung in
 #     experiment 004. Use the tools' supported android12L-gsi/r416183b
 #     (clang 12), the nearest to the tested Proton clang 13. Both lines are
@@ -155,7 +157,7 @@ deviceinfo_kernel_clang_revision="r416183b"
 #     vdso32/host-lld fixes. Without LLVM=1 the tools use GCC 4.9's GNU as,
 #     which rejects the tree's -march=armv8-a+crypto+crc+sha2+aes
 #     (conventional-build run 39165242393).
-deviceinfo_kernel_llvm_compile="true"
+deviceinfo_kernel_llvm_compile="false"
 
 # [V] `build.sh -v recovery` emits arch/arm64/boot/Image, uncompressed, with
 #     the DTB already inside it - the known-good boot images carry no separate

@@ -18,6 +18,10 @@ on:
         description: Test override 'BRANCH REVISION' for the tools' Google clang (empty = deviceinfo)
         type: string
         default: ''
+      keep_going:
+        description: Test only - list all compile errors instead of stopping at the first
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +56,8 @@ jobs:
           fi
           grep -E '^deviceinfo_kernel_(source_branch|defconfig|clang_branch|clang_revision)=' deviceinfo
       - name: Build with the pinned adaptation tools
+        env:
+          MAKEFLAGS: ${{ inputs.keep_going && '-k' || '' }}
         run: ./build.sh
       - name: Keep early-boot compile commands (toolchain bisect)
         run: |
