@@ -74,7 +74,23 @@ Kernel rollback: the same flash script with `$K/boot-rf2sp.img`, its hash, and
 `a50-gnss-unblock` active, `/dev/mtp_usb` `root:plugdev`, MTP browsing and a file
 copy from the PC with the phone unlocked, sound, suspend, USB ADB.
 
-## Then: OTA 4 on the December rootfs
+## OTA 4 installed, 23 December 17:01
+
+Installed in about two minutes after a verified copy of the old system partition
+(`/data/a50-ota-test/system-ota3.img`, `66013710…`, identical to the partition,
+mounts read-only). Lomiri 0.6.90 on Mir 2 starts, the owner can unlock, scale is
+2.625 (grid unit 21), sound sinks, Wi-Fi and all A50 units are up, user files are
+unchanged. **One defect:** `apparmor.service` failed, so apps run unconfined. Our
+version tarball lacked `build_number` (as does UBports' `prepare-fake-ota.sh`), and
+a new upstream pre-start check exits 1 without it (draft 11).
+`prepare-local-ota.sh` now requires `BUILD_NUMBER`. Repair on this phone, in
+recovery: add `build_number: 4` to `/etc/system-image/channel.ini` on the system
+partition. Next local OTA: `BUILD_NUMBER=5`.
+
+**Rollback:** `dd if=/data/a50-ota-test/system-ota3.img of=/dev/block/by-name/system
+bs=4M` in recovery; boot stays `boot-mtp.img`.
+
+## How OTA 4 was built
 
 Upstream moved Lomiri from Mir 1 to **Mir 2** (Lomiri 0.6.90, `qtmir-qt5-mir2`).
 Rootfs `f9c29f23…` (v532, archived in

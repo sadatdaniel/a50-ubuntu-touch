@@ -16,6 +16,7 @@ These are ready-to-post texts. Status column is updated when posted.
 | 8 | UBports porting team: tools-built kernel hangs with Google clang | draft (forum/Matrix) |
 | 9 | lomiri: closeAllWindows iterates a list it modifies | draft (MR) |
 | 10 | lomiri: screenshot from the power dialog aborts the session | draft (MR) |
+| 11 | lxc-android-config: apparmor.service fails without `build_number` | draft (issue/MR) |
 
 ---
 
@@ -129,3 +130,14 @@ stack ("Object destroyed while one of its QML signal handlers is in progress");
 the session later aborts in `QQmlData::destroyed`. Deferring both calls with
 `Qt.callLater` fixes it. Patch:
 `scripts/experiments/lomiri-screenshot-dialog-defer.patch`.
+
+## 11. lxc-android-config: apparmor.service fails when channel.ini has no build_number
+
+`wipe-aa-cache-on-channel-switch.py` (ExecStartPre of `apparmor.service`) logs
+"Current system is not system-image based. Skip all processing" and then returns
+1, so systemd never starts `apparmor.service` and no profile is loaded: every app
+runs unconfined. It triggers on any image without `build_number`, including those
+made by `prepare-fake-ota.sh` (halium-generic-adaptation-build-tools), the
+documented local OTA test. Suggested fix: return 0 in that branch, and let
+`prepare-fake-ota.sh` write `build_number` as system-image-server does. Seen with
+`1.1+0~20261124120128.51+ubports26.04.1~1.gbpa169c1` on the Galaxy A50.

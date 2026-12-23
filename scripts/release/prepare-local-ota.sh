@@ -6,7 +6,9 @@
 # test, the .asc files are empty: this needs a recovery whose signature check is
 # bypassed, and must never be shipped. A real channel signs every file.
 #
-# Usage: prepare-local-ota.sh OTA_ROOTFS_TAR GSI_TAR GSI_SHA256 DEVICE_TAR OUT_DIR
+# Usage: BUILD_NUMBER=N prepare-local-ota.sh OTA_ROOTFS_TAR GSI_TAR GSI_SHA256 DEVICE_TAR OUT_DIR
+#   BUILD_NUMBER: raise it for every OTA. system-image-server writes it too; without
+#   it lxc-android-config's pre-start check fails and apparmor.service never loads.
 #   [FORMAT=1] adds `format system` (first install / migration); omit it for an
 #   update of an already system-partition install.
 set -euo pipefail
@@ -16,6 +18,7 @@ DEVICE=$(realpath "${4:?}")
 OUT=$(realpath -m "${5:?}")
 URL=https://system-image.ubports.com
 CHANNEL=26.04-1.x/arm64/android9plus/daily
+case "${BUILD_NUMBER:-}" in ''|*[!0-9]*) echo 'E: set BUILD_NUMBER to a whole number' >&2; exit 1 ;; esac
 echo "$GSI_SHA256  $GSI" | sha256sum -c -
 [ ! -e "$OUT/ubuntu_command" ] || { echo "E: $OUT already holds an OTA" >&2; exit 1; }
 mkdir -p "$OUT"
@@ -35,6 +38,7 @@ http_port: 80
 https_port: 443
 channel: $CHANNEL
 device: a50
+build_number: $BUILD_NUMBER
 EOF
 ln -s ../client.ini "$V/system/etc/system-image/config.d/00_default.ini"
 ln -s ../channel.ini "$V/system/etc/system-image/config.d/01_channel.ini"
