@@ -117,19 +117,15 @@ deviceinfo_kernel_defconfig="halium_a50_defconfig halium.config"
 #     compiled into CONFIG_CMDLINE. See docs/kernel.md; this is open risk #2.
 deviceinfo_kernel_cmdline="androidboot.selinux=permissive loop.max_part=7"
 
-# [V] The boot-verified kernel is built with Proton Clang 210521, pinned in
-#     a50-halium. The adaptation tools instead fetch Google's prebuilt clang
-#     by branch/revision, so this selects a DIFFERENT compiler from the one
-#     every booting kernel of this device was built with. android11-gsi is the
-#     tools' default for Halium 11; recorded explicitly so the difference is
-#     visible rather than implicit.
+# The boot-verified kernel is built with Proton clang 13 (210521), the compiler
+#     the kernel's own maintainers publish. Google's prebuilts r383902 (11),
+#     r416183b (12) and r450784e (14) all build a kernel that hangs before the
+#     first printk (docs/SESSION-HANDOFF-22.md). "proton-13" is not a Google
+#     revision: build.sh places that compiler where the tools look for theirs.
+#     Both lines are required, or the tools fall back to the Halium 11 default.
 deviceinfo_kernel_clang_compile="true"
-# 2026-10-18: android11-gsi/r383902 (clang 11) built the kernel that hung in
-#     experiment 004. Use the tools' supported android12L-gsi/r416183b
-#     (clang 12), the nearest to the tested Proton clang 13. Both lines are
-#     required, or the tools fall back to the Halium 11 default.
-deviceinfo_kernel_clang_branch="android12L-gsi"
-deviceinfo_kernel_clang_revision="r416183b"
+deviceinfo_kernel_clang_branch="build.sh"
+deviceinfo_kernel_clang_revision="proton-13"
 # [X] MEASURED WRONG, 2026-09-09. This said llvm_compile was "required" and "the
 #     closest match to how the Proton Clang build was invoked". Both halves are
 #     false, and the second is what made the first look true.
