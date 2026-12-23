@@ -89,7 +89,7 @@ on the system partition: zero failed units, profiles enforcing, no denials. Next
 User data compared as root before and after: identical counts. **Owner checks
 passed 23 December:** size and cutout, Recents, camera, Waydroid, sound, screen
 off and wake. Logs: no failed unit, crash or kernel warning; click apps run in
-enforce mode. Not tested: suspend with
+enforce mode. Not tested: Restart with several apps open (draft 9), suspend with
 USB unplugged.
 
 - The `youtube-web` 7 click is far too large: its binary sets
@@ -124,19 +124,6 @@ sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab
 
 If it boots: merge the branch, then test the tools' `recovery.img` (gate 4).
 
-## Power off and Restart with several apps open (fix built, not installed)
-
-23 December, 18:05: Power off with six apps open restarted Lomiri instead (SIGSEGV
-0.2 s after the first window closed; same signature as
-[055](experiments/055-restart-close-all-windows.md)). The bug is in Lomiri's C++
-`closeAllWindows()` and still in upstream main. Every caller is in `Dialogs.qml`,
-which the overlay already ships, so it now closes windows by id and calls the C++
-function only on an empty list. No custom package needed. Tests:
-`test-dialogs-close-all.js` passes; the file loads as `Ready` in the phone's Qt.
-
-Install, in recovery: copy `$N/Dialogs.qml` (`1000abc9…`) over
-`usr/share/lomiri/Components/Dialogs.qml` on the system partition, mode 0644.
-
 ## How OTA 4 was built
 
 Upstream moved Lomiri from Mir 1 to **Mir 2** (Lomiri 0.6.90, `qtmir-qt5-mir2`).
@@ -144,7 +131,7 @@ Rootfs `f9c29f23…` (v532, archived in
 [`inputs-20261223`](https://github.com/sadatdaniel/a50-ubuntu-touch/releases/tag/inputs-20261223))
 makes 14 of our 20 packages obsolete. `tar` and `waydroid` stay. The four Lomiri
 packages go too: MR 331 covers the window state, but the "Restart with several
-apps open" fix is not upstream yet (draft 9); see the next section.
+apps open" fix is not upstream yet (draft 9), so expect that bug until it lands.
 This is a large shell change. **Built, not installed:** `dl/ota-update4/`
 (`prepare-local-ota.sh`, `FORMAT=1`): rootfs `ba2c6905…`, device tarball
 `db3b79a1…` (commit `54afb25`, boot-mtp, recovery 572d), GSI 1585. Checked
