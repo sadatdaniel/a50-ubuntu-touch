@@ -9,7 +9,8 @@
 | 19 Oct 22:55 – 11 Nov 03:03 | 22 days | orderly power-off, battery 2% |
 | 19 Nov 19:33 – 9 Dec 15:00 | 20 days | battery 2%, power-off |
 
-No OOM kills or core dumps in either journal. Only `logrotate` and `mtp-server`
+No core dumps in either journal. Kernel OOM kills are unknown: the journal does not
+record kernel messages here (`ReadKMsg=no`). Only `logrotate` and `mtp-server`
 failed. UPower history: 65% to 2% from 2 to 9 December, about 9% a day idle.
 Waydroid's "Too many open files" count is unchanged at 4.
 

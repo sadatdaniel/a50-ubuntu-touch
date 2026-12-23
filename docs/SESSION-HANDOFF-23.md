@@ -36,7 +36,7 @@ Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI
 The steps below ran without errors (57 files backed up, 16 added). First boot:
 `systemctl is-system-running` = running, **zero failed units**, GPS helper
 active, all A50 units loaded from `/usr/lib/systemd`, sound sinks present,
-AppArmor Y, no kernel warnings. `/dev/mtp_usb` is `root:plugdev` and
+AppArmor Y. `/dev/mtp_usb` is `root:plugdev` and
 `mtp-server` runs. Windows loaded its MTP driver in mode `mtp` (1209:0002).
 The server hides storage until the phone is unlocked (`server.cpp`).
 **MTP confirmed:** 5 MiB copied from Windows to the unlocked phone and back in 7 s,
@@ -88,7 +88,7 @@ phone from recovery by adding `build_number: 4` to `/etc/system-image/channel.in
 on the system partition: zero failed units, profiles enforcing, no denials. Next local OTA: `BUILD_NUMBER=5`.
 User data compared as root before and after: identical counts. **Owner checks
 passed 23 December:** size and cutout, Recents, camera, Waydroid, sound, screen
-off and wake. Logs: no failed unit, crash or kernel warning; click apps run in
+off and wake. Logs: no failed unit or crash; click apps run in
 enforce mode. Not tested: Restart with several apps open (draft 9), suspend with
 USB unplugged.
 
@@ -122,7 +122,9 @@ LLVM and Proton. Order:
    builds completely.** Against the Proton build of the same tree: only compiler and
    linker options differ in `.config`, same exported symbols, all 327 driver match
    strings present. 56.5 MB in memory, clear of the initrd (`0x89000000`) and
-   reserved regions. **Boot test pending**, in recovery (`N`, `K` as below):
+   reserved regions. **It boots (23 December,
+   19:07):** system `running`, zero failed units, no BUG/Oops/WARNING in `dmesg`.
+   Owner's hardware checks pending. Commands, in recovery (`N`, `K` as below):
 
    ```sh
    sh $K/flash-boot-image.sh $N/boot-conv-gcc.img 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 53624832
@@ -184,6 +186,12 @@ our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
    compare with `SHA256SUMS`; `adb reboot recovery`. The update puts the normal
    recovery back by itself.
 4. Check: scaling, Recents, cutouts, camera, Waydroid, login, sound, suspend.
+
+## Reading the kernel log
+
+Use `adb shell dmesg` (works without root). `journalctl -k` is always empty here:
+UBports sets `ReadKMsg=no`. Earlier "no kernel warnings" and "no OOM" statements that
+relied on it, including the October to December soak, are unproven.
 
 ## Upstream state
 
