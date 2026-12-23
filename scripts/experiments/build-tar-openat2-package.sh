@@ -3,7 +3,9 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 BUILD_DIR=$(realpath "${1:?usage: $0 <empty build directory>}")
-SOURCE_VERSION='1.35+dfsg-4ubuntu0.4'
+SOURCE_VERSION='1.35+dfsg-4ubuntu0.5'
+# Fixed changelog date: dpkg derives SOURCE_DATE_EPOCH from it, so rebuilds are byte-identical.
+CHANGELOG_DATE='Wed, 23 Dec 2026 12:00:00 +0000'
 [ "$(dpkg --print-architecture)" = arm64 ]
 [ "$(. /etc/os-release; printf '%s' "$VERSION_ID")" = 26.04 ]
 [ -z "$(ls -A "$BUILD_DIR")" ] || { echo 'E: build directory must be empty' >&2; exit 1; }
@@ -18,6 +20,7 @@ patch --dry-run -p1 < "$HERE/scripts/experiments/tar-openat2-gnulib-declaration.
 patch -p1 < "$HERE/scripts/experiments/tar-openat2-gnulib-declaration.patch"
 DEBFULLNAME='A50 port build' DEBEMAIL='noreply@example.invalid' \
     dch --newversion "$SOURCE_VERSION+a50openat2.1" --distribution UNRELEASED 'Retain the existing gnulib runtime ENOSYS fallback on old kernels.'
+sed -i "0,/^ -- /s/^\( -- .*>  \).*/\1$CHANGELOG_DATE/" debian/changelog
 ac_cv_func_openat2=no dpkg-buildpackage --build=binary --no-sign -j4
 mkdir -p "$BUILD_DIR/test-fixed" "$BUILD_DIR/fixture/sub" "$BUILD_DIR/extracted"
 dpkg-deb -x "$BUILD_DIR"/tar_*_arm64.deb "$BUILD_DIR/test-fixed"

@@ -32,6 +32,11 @@ and nothing looking broken. If something is simply *absent* rather than
 failing, check `/var/lib/runonce/done/` timestamps before believing anything
 else.
 
+**Units go in `usr/lib/systemd/`, never `etc/systemd/`.** The initramfs copies
+`/etc/systemd/{system,user}` to userdata on first boot and never overwrites a file
+there, so an OTA cannot update what it finds in `/etc`. The tarball builder
+refuses such paths, broken `.wants` links and group-writable files.
+
 ## Every file here, and what it fixes
 
 | File | Fix |
@@ -46,8 +51,10 @@ else.
 | `usr/local/bin/a50-audio-speaker-route.sh` + `a50-audio-route.service` | Pins the default sink off the unusable low-latency output. |
 | `usr/local/bin/a50-gen-mixer-paths.py` | Generates the patched `mixer_paths.xml`: the vendor routes the speaker from RDMA7, a channel this ABOX DSP firmware NACKs. Run by `a50-container-prepare.sh`. |
 | `usr/local/bin/a50-gnss-unblock.sh` + `a50-gnss-unblock.service` | **`gpsd` waits forever on `service.bootanim.exit`**, which a Halium container never sets because it runs no boot animation. This single property is why GPS produced nothing. [009](../docs/experiments/009-gps-permissions.md) |
-| `etc/systemd/system/lomiri-location-service.service.d/50-a50-trust-store.conf` | AppArmor profile resolution cannot work with no AppArmor, so every location session was refused. |
-| `etc/systemd/system/biometryd.service.d/50-a50-testing.conf` | Same wall: every biometryd op returned `NotPermitted`, which also crashed System Settings the instant the Fingerprint page opened. [012](../docs/experiments/012-fingerprint.md) |
+| `usr/lib/systemd/system/lomiri-location-service.service.d/50-a50-permissions.conf` | Cancels the old testing bypass, so AppArmor permission checks apply. |
+| `usr/lib/systemd/system/biometryd.service.d/50-a50-permissions.conf` | The same for biometryd. [012](../docs/experiments/012-fingerprint.md) |
+| `usr/lib/udev/rules.d/99-a50-mtp.rules` | `mtp-server` runs as phablet and needs `/dev/mtp_usb` (`root:plugdev`, as in Halium's `65-android.rules`). Requires a kernel built with `--standard-mtp`. |
+| `usr/share/lomiri/Components/Dialogs.qml` | Upstream file plus `scripts/experiments/lomiri-screenshot-dialog-defer.patch`: taking a screenshot from the power dialog aborted the session. Re-apply the patch when upstream changes the file. |
 | `usr/lib/systemd/user/waydroid-session.service` | Starting the Waydroid session as root, or through `su phablet -c`, leaves the bus address as root's. A **user** unit inherits the right environment. [013](../docs/experiments/013-waydroid.md) |
 | `usr/local/bin/a50-waydroid-launch.sh` | Supplies `DBUS_SESSION_BUS_ADDRESS` and friends, and **stays alive** — `waydroid app launch` exits in about a second and Lomiri then tears the app down. |
 | `usr/local/bin/a50-waydroid-fix-desktop.sh` | Waydroid rewrites its `.desktop` entries on **every session start**, so this sweeps until three clean passes. |
@@ -58,7 +65,6 @@ else.
 | `usr/libexec/lxc-android-config/device-hacks` + `a50-device-setup.sh` | Per boot, after the container: unmask `sensorfwd`, patch `touch.pa`, fix `/dev/gnss_ipc` on an already-created node, enable the Waydroid session unit. |
 | `usr/local/bin/a50-dmesg-snap.sh` | Boot logs are otherwise evicted before you can read them. |
 | `usr/local/bin/a50-device-setup.sh` (clock block) | The lock screen and panel clock showed the wrong time while Settings showed the right one. `lomiri-indicators.target` starts the indicators from `/etc/systemd/user/lomiri-indicators.target.wants/`, and `ayatana-indicator-datetime.service` is the one unit missing from it — its only `WantedBy=` is `ayatana-indicators.target`, which never activates. 7 of 8 indicators ran; the clock never started and logged nothing. The system clock itself was always correct. |
-| `usr/libexec/netplan/configure` | Every NetworkManager connection add failed with `netplan generate failed`, so the Wi-Fi hotspot could not start. `network-manager` 1.54.3 calls this helper, which arrived in netplan 1.2; this rootfs has netplan 1.1.2 and does not ship it. A shim forwarding to `generate`. Delete it when netplan ≥ 1.2 reaches the archive. [016](../docs/experiments/016-hotspot-netplan.md) |
 | `usr/lib/udev/rules.d/99-a50-fimc-scan-block.rules` | GStreamer's plugin scanner (spawned each session by `clean-gstreamer-cache.service` + media-hub) probes every `/dev/video*`, and the fimc-is2 group-close path can wedge it in an unkillable D-state — which blocks the PM freezer outright and precedes kernel memory corruption. `TAG-="uaccess"` is the load-bearing clause: without it logind hands phablet an ACL that overrides every mode/owner. Nothing host-side needs these nodes — the camera goes through the container's HAL, which applies its own `cameraserver:camera` permissions inside. [018](../docs/experiments/018-suspend-freezer-wifi-instability.md) |
 
 ## Still not solved here
@@ -67,7 +73,6 @@ else.
 |---|---|
 | **Frame pacing** — the default `energy_adaptive` governor starved the compositor to ~37 fps on Droidian; `schedutil` measured a solid 60 | not measured on Ubuntu Touch, and no unit ships for it |
 | **Display cutout** — 1080x2340 with a waterdrop centred at the top | Lomiri's own cutout configuration, not Phosh's `halium.json`. Unwritten |
-| **AppArmor** | two files here (`50-a50-trust-store.conf`, `50-a50-testing.conf`) exist only because there is no AppArmor. **Delete both** when a kernel with it boots |
 | **The `ld.config.txt` rewrite** in `a50-audio-hidl-compat.sh` | the one genuine hack left. `HYBRIS_USE_VENDOR_NAMESPACE` is supposed to make it unnecessary and demonstrably does not work here. [007 §26](../docs/experiments/007-abox-firmware-too-early.md) |
 
 ## The debugging technique that found most of the above

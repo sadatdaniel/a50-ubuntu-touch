@@ -1,0 +1,17 @@
+--- a/qml/Components/Dialogs.qml
++++ b/qml/Components/Dialogs.qml
+@@ -301,8 +301,12 @@
+                 width: parent.width
+                 text: i18n.tr("Screenshot")
+                 onClicked: {
+-                    powerDialog.hide();
+-                    itemGrabber.capture(shell);
++                    // a50: hide() here destroys QML content while this handler is
++                    // still on the stack; the session then aborts in qFatal.
++                    Qt.callLater(function() {
++                        powerDialog.hide();
++                        itemGrabber.capture(shell);
++                    });
+                 }
+             }
+             Button {

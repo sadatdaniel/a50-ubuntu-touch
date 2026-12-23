@@ -1,0 +1,91 @@
+# DRAFT UBports Installer config for ubports/installer-configs (v2/devices/a50.yml).
+# Modelled on their herolte.yml. Not submitted, never run with the installer.
+# Open before submission:
+#  - system-image.ubports.com has no a50 device yet, so no channels are offered;
+#  - Heimdall flashing (partition names, protocol) is untested on this phone;
+#  - whether a fresh unlock also needs vbmeta verification disabled is unchecked;
+#  - replace the two files with the ones UBports CI builds.
+name: "Samsung Galaxy A50"
+codename: "a50"
+formfactor: "phone"
+aliases: ["a50dd"]
+doppelgangers: []
+user_actions:
+  recovery:
+    title: "Reboot to Recovery"
+    description: "Keep the USB cable connected. Hold Volume Down + Power until the screen turns off, then immediately hold Volume Up + Power until the recovery appears."
+    image: "phone_power_up"
+    button: true
+  download:
+    title: "Reboot to Download Mode"
+    description: "Power off the phone. Hold Volume Up + Volume Down and plug in the USB cable. Press Volume Up at the warning to continue."
+    image: "phone_power_down"
+    button: true
+  a50_check:
+    title: "Check model, firmware and bootloader"
+    description: "Only the SM-A505F is tested. It must run Samsung's Android 11 firmware and have an unlocked bootloader. Unlocking erases the phone."
+    link: "https://github.com/sadatdaniel/a50-ubuntu-touch#before-you-install"
+unlock: []
+operating_systems:
+  - name: "Ubuntu Touch"
+    compatible_installer: ">=0.9.6-beta"
+    options:
+      - var: "channel"
+        name: "Channel"
+        tooltip: "The release channel"
+        link: "https://docs.ubports.com/en/latest/about/process/release-schedule.html"
+        type: "select"
+        remote_values:
+          systemimage:channels:
+      - var: "wipe"
+        name: "Wipe Userdata"
+        tooltip: "Wipe personal data (required for new installs)"
+        type: "checkbox"
+    prerequisites:
+      - "a50_check"
+    steps:
+      - actions:
+          - core:download:
+              group: "firmware"
+              files:
+                - url: "@RECOVERY_URL@"
+                  checksum:
+                    sum: "@RECOVERY_SHA@"
+                    algorithm: "sha256"
+                - url: "@BOOT_URL@"
+                  checksum:
+                    sum: "@BOOT_SHA@"
+                    algorithm: "sha256"
+      - actions:
+          - core:user_action:
+              action: "download"
+      - actions:
+          - heimdall:flash:
+              partitions:
+                - partition: "BOOT"
+                  file: "@BOOT_FILE@"
+                  group: "firmware"
+                - partition: "RECOVERY"
+                  file: "@RECOVERY_FILE@"
+                  group: "firmware"
+      - actions:
+          - core:user_action:
+              action: "recovery"
+      - actions:
+          - adb:shell: ["mkfs.ext4", "/dev/block/by-name/userdata"]
+        condition:
+          var: "wipe"
+          value: true
+      - actions:
+          - adb:shell: ["mount", "/data"]
+      - actions:
+          - adb:shell: ["mkdir", "-p", "/data/cache"]
+      - actions:
+          - systemimage:install:
+      - actions:
+          - adb:reboot:
+              to_state: "recovery"
+        fallback:
+          - core:user_action:
+              action: "recovery"
+    slideshow: []

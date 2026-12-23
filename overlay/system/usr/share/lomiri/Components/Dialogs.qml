@@ -22,6 +22,8 @@ import GlobalShortcut 1.0
 import Lomiri.Components 1.3
 import Lomiri.Platform 1.0
 import Utils 0.1
+import GSettings 1.0
+import ".."
 
 MouseArea {
     id: root
@@ -36,11 +38,21 @@ MouseArea {
     property string usageScenario
     property size screenSize: Qt.size(Screen.width, Screen.height)
     property bool hasKeyboard: false
+    property alias deviceConfiguration: _deviceConfiguration
 
     signal powerOffClicked();
 
     function showPowerDialog() {
         d.showPowerDialog();
+    }
+
+    DeviceConfiguration {
+        id: _deviceConfiguration
+    }
+
+    GSettings {
+        id: lomiriSettings
+        schema.id: "com.lomiri.Shell"
     }
 
     property var doOnClosedAllWindows: function() {}
@@ -273,15 +285,24 @@ MouseArea {
             }
             Button {
                 width: parent.width
+                text: i18n.ctr("Button: Restart the system to Recovery", "Restart to Recovery")
+                visible: deviceConfiguration.supportsRebootToRecovery && lomiriSettings.enableRebootToRecovery === true
+                onClicked: {
+                    doOnClosedAllWindows = function(lomiriSessionService, powerDialog) {
+                        return function() {
+                            lomiriSessionService.rebootToRecovery();
+                            powerDialog.hide();
+                        }
+                    }(lomiriSessionService, powerDialog);
+                    topLevelSurfaceList.closeAllWindows();
+                }
+            }
+            Button {
+                width: parent.width
                 text: i18n.tr("Screenshot")
                 onClicked: {
-                    // a50: hide() here destroyed QML content while this
-                    // handler was still on the stack ("Object destroyed
-                    // while one of its QML signal handlers is in progress",
-                    // Dialogs.qml:277) and the session aborted ~20 s later
-                    // in QQmlData::destroyed's qFatal. Defer the whole
-                    // sequence; capture() grabs on a later frame, after the
-                    // dialog is gone, so the screenshot is unchanged.
+                    // a50: hide() here destroys QML content while this handler is
+                    // still on the stack; the session then aborts in qFatal.
                     Qt.callLater(function() {
                         powerDialog.hide();
                         itemGrabber.capture(shell);
