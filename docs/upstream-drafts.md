@@ -122,6 +122,14 @@ Lomiri on the Galaxy A50. Snapshot the window ids, look each one up again before
 closing it, and emit `closedAllWindows()` only after the loop. Patch:
 `scripts/experiments/lomiri-close-all-windows.patch` (applies unchanged to
 `bc4949e`). Tested with four apps open, twice, with zero Lomiri restarts.
+Seen again on Lomiri 0.6.90 / Mir 2 (23 Dec 2026, six apps, SIGSEGV).
+
+How to submit, per docs.ubports.com (bug reporting, code changes): first an issue
+in `gitlab.com/ubports/development/ubuntu-touch` after searching for duplicates,
+then a merge request to Lomiri that links it, with a test in the existing
+`tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp`. Same symptom on the
+forum: <https://forums.ubports.com/topic/4768/problem-with-shutdown-poweroff/2>,
+<https://forums.ubports.com/post/63938>.
 
 ## 10. lomiri: taking a screenshot from the power dialog aborts the session (MR)
 

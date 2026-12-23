@@ -103,18 +103,24 @@ USB unplugged.
 **Rollback:** `dd if=/data/a50-ota-test/system-ota3.img of=/dev/block/by-name/system
 bs=4M` in recovery; boot stays `boot-mtp.img`.
 
-## Gate 1: standard-pipeline kernel with Proton clang (boot test pending)
+## Gate 1: kernel compiler, conventional options first
 
-UBports' CI allows port-specific `build.sh` wrappers
-(`ADAPTATION_TOOLS_USE_BUILD_WRAPPER`; the official OnePlus 9 port uses one). Branch
-`conventional-proton`: `build.sh` places the kernel maintainers' pinned Proton
-clang 13 where the tools look for Google's. Two CI runs failed because our kernel
-fork forced `--rtlib=compiler-rt` for host tools, which Proton lacks; fixed in
-`halium-a50-ut-llvm` `f8186bc6`. Run 51386915486 builds everything. The kernel
-exports the same 9610 built-in symbols as the running one; the initramfs carries our
-`init` without the old rescue leftovers.
+Checked 23 December (rule 1). The porting guide: leave out
+`deviceinfo_kernel_clang_compile` to build with GCC; LTO "is broken" for most old
+kernels. Official ports: the Samsung Exynos port (Galaxy S7) and Fairphone 3 use the
+tools' GCC; most Android 10/11 ports use Google clang with GNU binutils and no LTO.
+None of 15 checked brings its own compiler. We had only tried Google clang with
+LLVM and Proton. Order:
 
-Boot test, in recovery (`N=/data/user-data/phablet/a50-next`, `K=/data/a50-kernel-test`):
+1. **GCC** (branch `conventional-gcc`), as the guide and the S7 port.
+2. **Google clang + GNU binutils**, no LTO, as most Android 10/11 ports. Run
+   39165242393 failed because GNU as 4.9 rejects the tree's clang `-march` flags.
+3. **Fallback, custom, needs the owner's OK:** Proton clang 13 through the
+   `build.sh` wrapper (branch `conventional-proton`). The wrapper is supported
+   (`ADAPTATION_TOOLS_USE_BUILD_WRAPPER`); a private compiler has no precedent. Built
+   in run 51386915486, same 9610 built-in symbols as the running kernel, not booted.
+
+Boot test of option 3, in recovery (`N=/data/user-data/phablet/a50-next`, `K=/data/a50-kernel-test`):
 
 ```sh
 sh $K/flash-boot-image.sh $N/boot-conv-proton.img ed94107ae4d616c70ece792f07dd694d7a9feb58afa415f9fdc9f0a58a4efaeb bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 53624832
@@ -122,7 +128,19 @@ sh $K/flash-boot-image.sh $N/boot-conv-proton.img ed94107ae4d616c70ece792f07dd69
 sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 ed94107ae4d616c70ece792f07dd694d7a9feb58afa415f9fdc9f0a58a4efaeb 48240640
 ```
 
-If it boots: merge the branch, then test the tools' `recovery.img` (gate 4).
+## Power off and Restart with several apps open: goes upstream
+
+23 December, 18:05: Power off with six apps open restarted Lomiri instead (SIGSEGV,
+same signature as [055](experiments/055-restart-close-all-windows.md)). A general
+Lomiri bug: BQ and Volla users report it on the UBports forum, and the known
+workaround is to close all apps first. The docs send such fixes upstream, so this
+goes there (draft 9). A QML workaround in the overlay was written and reverted the
+same day (`76ce736`); do not reinstate it without the owner's OK.
+
+**Open decision:** the overlay still replaces Lomiri's `Dialogs.qml` for the
+screenshot crash (draft 10). That is the same kind of patch. It once froze an old
+copy and lost "Restart to Recovery". Remove it once draft 10 is accepted, or earlier
+if the owner agrees.
 
 ## How OTA 4 was built
 

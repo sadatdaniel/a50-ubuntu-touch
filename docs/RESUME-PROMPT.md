@@ -6,7 +6,8 @@ Paste this into a fresh session:
 
 Continue the Samsung Galaxy A50 (SM-A505F) Ubuntu Touch 26.04 port toward a
 conventional, stable release with OTA, following official UBports
-documentation. Read `docs/SESSION-HANDOFF-23.md` first, then `docs/status.md`
+documentation. `CLAUDE.md` is the rule book and always applies; rule 1 is
+conventions first. Read `docs/SESSION-HANDOFF-23.md` first, then `docs/status.md`
 (top entries), `docs/release-validation-backlog.md` and the experiment for
 whatever you touch. Older handoffs are history only.
 
