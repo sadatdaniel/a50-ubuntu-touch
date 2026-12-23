@@ -103,6 +103,27 @@ USB unplugged.
 **Rollback:** `dd if=/data/a50-ota-test/system-ota3.img of=/dev/block/by-name/system
 bs=4M` in recovery; boot stays `boot-mtp.img`.
 
+## Gate 1: standard-pipeline kernel with Proton clang (boot test pending)
+
+UBports' CI allows port-specific `build.sh` wrappers
+(`ADAPTATION_TOOLS_USE_BUILD_WRAPPER`; the official OnePlus 9 port uses one). Branch
+`conventional-proton`: `build.sh` places the kernel maintainers' pinned Proton
+clang 13 where the tools look for Google's. Two CI runs failed because our kernel
+fork forced `--rtlib=compiler-rt` for host tools, which Proton lacks; fixed in
+`halium-a50-ut-llvm` `f8186bc6`. Run 51386915486 builds everything. The kernel
+exports the same 9610 built-in symbols as the running one; the initramfs carries our
+`init` without the old rescue leftovers.
+
+Boot test, in recovery (`N=/data/user-data/phablet/a50-next`, `K=/data/a50-kernel-test`):
+
+```sh
+sh $K/flash-boot-image.sh $N/boot-conv-proton.img ed94107ae4d616c70ece792f07dd694d7a9feb58afa415f9fdc9f0a58a4efaeb bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 53624832
+# back to the working kernel:
+sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 ed94107ae4d616c70ece792f07dd694d7a9feb58afa415f9fdc9f0a58a4efaeb 48240640
+```
+
+If it boots: merge the branch, then test the tools' `recovery.img` (gate 4).
+
 ## How OTA 4 was built
 
 Upstream moved Lomiri from Mir 1 to **Mir 2** (Lomiri 0.6.90, `qtmir-qt5-mir2`).
