@@ -18,6 +18,7 @@ These are ready-to-post texts. Status column is updated when posted.
 | 10 | lomiri: screenshot from the power dialog aborts the session | draft (MR) |
 | 11 | lxc-android-config: apparmor.service fails without `build_number` | draft (issue/MR) |
 | 12 | mateosalta/cuddly-bassoon (YouTube app): far too large on Mir 2 | posted: mateosalta/cuddly-bassoon issue 61 |
+| 13 | adaptation build tools: recovery DTBO dropped for boot header version 1 | draft (MR) |
 
 ---
 
@@ -160,3 +161,15 @@ similar line commented out). On 26.04 Lomiri runs on Mir 2 and clients get their
 scale from the Wayland output, 2.625 on the Galaxy A50, so the app is scaled
 twice. Suggested fix: do not set `QT_SCALE_FACTOR` when `GRID_UNIT_PX` is unset;
 the Mir 2 session wrapper removes that variable, Mir 1 sessions still have it.
+
+## 13. halium-generic-adaptation-build-tools: recovery DTBO is dropped for header version 1
+
+`make-bootimage.sh` passes `--recovery_dtbo` for the recovery image, but only sets
+`--header_version` when `deviceinfo_bootimg_header_version` is 2 or more (or 0 with
+a DT). For version 1, mkbootimg falls back to header version 0, which has no field
+for the block and leaves it out without a warning. Checked with AOSP's current
+`mkbootimg.py`: the same call gives 12288 bytes without and 712704 bytes with
+`--header_version 1` for a 700000-byte DTBO. Suggested fix: pass
+`--header_version 1` in the recovery section when the device uses version 1.
+Affects devices launched with Android 9, such as the Galaxy A50. Seen at `7dd99e0d`;
+unchanged on `main` (`585716f6`).

@@ -276,34 +276,23 @@ git clone https://github.com/sadatdaniel/a50-ubuntu-touch
 git clone https://github.com/sadatdaniel/a50-halium
 ```
 
-### 1. The kernel
+### 1. Kernel and device package
 
-The shipped kernel is built by **a50-halium**, not by the adaptation tools, and
-that is deliberate - see [`docs/kernel.md`](docs/kernel.md). It is reproducible:
-the same pinned source, toolchain commit and `SOURCE_DATE_EPOCH` produce a
-byte-identical `Image`.
+UBports' own tools build the kernel, boot image and device package. Use Ubuntu
+22.04 with the packages listed in
+[conventional-build.yml](.github/workflows/conventional-build.yml), which runs the
+same build on GitHub:
 
 ```sh
-cd a50-halium
-docker build -t a50-halium-build build/
-# The options of the current device kernel. --runtime-firmware loads Samsung's
-# firmware from /vendor instead of compiling it in.
-docker run --rm -v a50-ksrc:/src/kernel/src -v "$PWD:/src" \
-    a50-halium-build ./build/build-kernel.sh --out /src/out --profile full \
-    --runtime-firmware --systempart --apparmor ubports --watchdog-freezer-fix \
-    --usb-otg-sleep-fix --usb-otg-core-reinit --wifi-sleep-fix \
-    --usb-configfs-fix --bluetooth-protocols --usb-supply-events \
-    --usb-pullup-state-fix
-
-# The donor supplies the boot header and the Halium initramfs; only the kernel
-# is replaced. Use boot-rf2sp.img from the `inputs-20261017` release.
-./build/make-boot-image.sh --port ubports --image out/Image \
-    --donor boot-rf2sp.img --force-unknown-donor
+cd a50-ubuntu-touch
+./build.sh          # result: out/device_a50.tar.xz
 ```
 
-The kernel tree cannot be checked out on Windows (`aux.c` is a reserved name)
-and an NTFS checkout mangles its symlinks - build with the source on a Docker
-volume.
+It uses the tools' GCC, like UBports' Galaxy S7 port. The `boot.img` inside runs on
+the SM-A505F since 23 December 2026. **Do not flash its `recovery.img` yet**: it
+lacks the recovery DTBO ([handoff 23](docs/SESSION-HANDOFF-23.md)).
+[a50-halium](https://github.com/sadatdaniel/a50-halium) holds the older Proton clang
+kernel build.
 
 ### 2. The flashable zip
 
@@ -315,7 +304,8 @@ image installation/clean boot remain pending; these are candidate build steps.
 
 ```sh
 cd a50-ubuntu-touch
-sudo ./scripts/release/build-device-tarball.sh --boot ../a50-halium/out/boot.img
+# boot.img: partitions/boot.img from out/device_a50.tar.xz of step 1
+sudo ./scripts/release/build-device-tarball.sh --boot boot.img
 sudo ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages
      ./scripts/release/make-installer-zip.sh  --version "$(date -u +%F)"
 
@@ -330,12 +320,6 @@ oblige. The Ubuntu Touch rootfs and the Halium 11 GSI are downloaded from
 UBports; nothing proprietary is redistributed.
 [`docs/RELEASING.md`](docs/RELEASING.md) has the long version, including the
 two places where this port has to deviate from upstream's scripts, and why.
-
-### 3. The upstream path, for comparison
-
-`./build.sh` runs UBports' own tooling end to end - it builds the kernel too.
-**That kernel has never been boot-tested on this device**, which is exactly why
-releases do not use it. Closing that gap is the port's largest open task.
 
 ---
 

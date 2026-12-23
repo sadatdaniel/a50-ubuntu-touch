@@ -155,13 +155,21 @@ sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab
 ## Gate 4: recovery image from the tools (do not flash yet)
 
 The `recovery.img` of run 51397591435 has the running kernel, but header version 0
-and no `recovery_dtbo`; the working `recovery-rf2-h14-572d.img` has header 1 and an
-8 MB one. The tools add it when a DTBO is configured (`make-bootimage.sh`). The
-guide offers `deviceinfo_dtbo` (compiled from the kernel source, preferred: no
-Samsung binary to publish) or `deviceinfo_prebuilt_dtbo`, both with
-`deviceinfo_skip_dtbo_partition="true"` so an OTA leaves the phone's own partition
-alone. Next: find the A50 overlays in the kernel tree, build, and compare with the
-TWRP dump's DTBO before any boot test.
+and no `recovery_dtbo`; the working `recovery-rf2-h14-572d.img` has header 1 and
+one of 8 MB. Whether S-Boot needs it is not known. Findings:
+
+- The kernel tree builds the same six overlays (`exynos9610-a50_swa_open_00` to
+  `_04` and `_06`, GPL source) with the same board revisions as the TWRP dump's
+  DTBO. No Samsung binary is needed.
+- `deviceinfo_dtbo` cannot store those revisions (`custom0`, `custom1`; the list is
+  in the tree's `dtbo_exynos.cfg`). `deviceinfo_prebuilt_dtbo` with
+  `deviceinfo_skip_dtbo_partition="true"` can, as in the guide: build the file once
+  from source with `mkdtboimg.py cfg_create`.
+- The tools drop the block for header version 1 (draft 13). That must be fixed or
+  worked around first.
+
+A failed recovery is harder to undo than a failed boot image: the running system
+has no root ADB. Prepare the way back (owner's sudo script) before testing.
 
 ## Power off and Restart with several apps open: goes upstream
 
