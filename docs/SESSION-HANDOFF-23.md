@@ -15,7 +15,7 @@ Samsung vendor stays intact. Fingerprint is closed by the owner
 
 Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI
 1585, boot `boot-rf2sp.img` `dc71ee9c…` (53624832 bytes), normal unified recovery
-`b2c75255…`. Two long runs without a crash or OOM kill: 19 Oct–11 Nov and
+`b2c75255…`. Two long runs without a crash: 19 Oct–11 Nov and
 19 Nov–9 Dec. Both ended in an orderly power-off at 2% battery. Idle drain
 2–9 December: 65% to 2%, about 9% a day.
 
@@ -124,7 +124,12 @@ LLVM and Proton. Order:
    strings present. 56.5 MB in memory, clear of the initrd (`0x89000000`) and
    reserved regions. **It boots (23 December,
    19:07):** system `running`, zero failed units, no BUG/Oops/WARNING in `dmesg`.
-   Owner's hardware checks pending. Commands, in recovery (`N`, `K` as below):
+   Owner confirms touch, sound, camera photo and video, Gallery playback and
+   Waydroid. Bluetooth is up and a low-energy scan sees devices; pairing is not
+   tested yet. The GNSS firmware loads; no satellite fix indoors, so Weather has no
+   location. Not suspended yet (USB connected): compare `CLOCK_BOOTTIME` with
+   `CLOCK_MONOTONIC` for the time asleep. A "format not supported" video was an
+   unfinished 3 October recording from before the camera fix. Commands, in recovery (`N`, `K` as below):
 
    ```sh
    sh $K/flash-boot-image.sh $N/boot-conv-gcc.img 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 53624832

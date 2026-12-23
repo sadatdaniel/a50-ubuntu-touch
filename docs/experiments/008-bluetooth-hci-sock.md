@@ -122,7 +122,7 @@ needs it.
 
 ```
 hci0:	Type: Primary  Bus: Virtual
-	BD Address: DC:F7:56:3E:DA:8D  ACL MTU: 1021:20  SCO MTU: 0:0
+	BD Address: <redacted address>  ACL MTU: 1021:20  SCO MTU: 0:0
 	UP RUNNING
 ```
 
@@ -130,9 +130,9 @@ Earbuds pair and play audio over A2DP, confirmed on the device. A scan finds
 real devices with live RSSI:
 
 ```
-[NEW] Device 60:98:66:FF:B6:D1 AM405X
-[CHG] Device 1C:17:91:BD:26:C1 RSSI: -66
-[CHG] Controller DC:F7:56:3E:DA:8D Discoverable: yes
+[NEW] Device <redacted address> AM405X
+[CHG] Device <redacted address> RSSI: -66
+[CHG] Controller <redacted address> Discoverable: yes
 ```
 
 No bootloop. Audio and telephony still work on the same kernel — verified

@@ -26,7 +26,7 @@ watcher (host-side automation `automation-28cb90e6`, state in
 |---|---|---|
 | USB RNDIS (cable) | `ssh root@10.15.19.82` | dependable; comes up from any boot; key auth installed (host `~/.ssh/id_ed25519`) |
 | Wi-Fi | `ssh root@192.168.179.8x` | DHCP varies (.85/.86 seen); always re-discover, never assume |
-| TWRP | `adb` (`R58M34XY4SJ`) | from powered-off: **VolUp + Power**; boot partition is `/dev/block/by-name/boot` (sda14); mount `/data` before reading staged images; **a forced power-off registers as PIN RESET and clears sec_debug's buffers — read crash registers before any manual reset** |
+| TWRP | `adb` (`<redacted serial>`) | from powered-off: **VolUp + Power**; boot partition is `/dev/block/by-name/boot` (sda14); mount `/data` before reading staged images; **a forced power-off registers as PIN RESET and clears sec_debug's buffers — read crash registers before any manual reset** |
 | Password fallback | plink with `-hostkey`, root/`1234` | |
 
 **Never** end a risky operation with Wi-Fi off (no fallback link), and

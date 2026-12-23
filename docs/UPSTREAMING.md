@@ -81,7 +81,7 @@ what has been confirmed, not about what probably works.
 * Misc: Date and time are correct after reboot *(measured: RTC correct)*
 * Sound: Microphone, recording works *(measured: 90,880 samples, peak 8587, 98.8%% non-zero)*
 * WiFi: Persistent MAC address between reboots *(measured)*
-* Bluetooth: Persistent MAC address between reboots *(measured: DC:F7:56:3E:DA:8D)*
+* Bluetooth: Persistent MAC address between reboots *(measured: <redacted address>)*
 * Bluetooth: Enable/disable and flightmode works *(measured: rfkill block/unblock, hci0 DOWN then UP RUNNING)*
 
 ### Working with additional steps
@@ -193,8 +193,8 @@ be all zeros. Works.
 
 | | before | after | |
 |---|---|---|---|
-| `wlan0` | `00:00:0f:01:d5:76` | same | persistent |
-| `hci0` | `DC:F7:56:3E:DA:8D` | same | persistent |
+| `wlan0` | `<redacted address>` | same | persistent |
+| `hci0` | `<redacted address>` | same | persistent |
 
 The Wi-Fi MAC passes the checklist item but is worth a second look: `00:00:0f`
 is not a Samsung OUI, so the driver is inventing an address rather than reading
