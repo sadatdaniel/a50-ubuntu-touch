@@ -17,7 +17,7 @@ These are ready-to-post texts. Status column is updated when posted.
 | 9 | lomiri: closeAllWindows iterates a list it modifies | draft (MR) |
 | 10 | lomiri: screenshot from the power dialog aborts the session | draft (MR) |
 | 11 | lxc-android-config: apparmor.service fails without `build_number` | draft (issue/MR) |
-| 12 | mateosalta/cuddly-bassoon (YouTube app): far too large on Mir 2 | draft (issue) |
+| 12 | mateosalta/cuddly-bassoon (YouTube app): far too large on Mir 2 | posted: mateosalta/cuddly-bassoon issue 61 |
 
 ---
 
@@ -117,11 +117,11 @@ and build evidence: github.com/sadatdaniel/android_kernel_samsung_exynos9610_min
 
 `TopLevelWindowModel::closeAllWindows()` loops over `m_windowModel` while
 `win.window->close()` can synchronously remove entries (still so on main,
-23 Dec 2026). With several apps open, Restart from the power dialog crashed
+`bc4949e`, 23 Dec 2026). With several apps open, Restart from the power dialog crashed
 Lomiri on the Galaxy A50. Snapshot the window ids, look each one up again before
 closing it, and emit `closedAllWindows()` only after the loop. Patch:
-`scripts/experiments/lomiri-close-all-windows.patch` (based on 0.6.2; rebase
-first). Tested with four apps open, twice, with zero Lomiri restarts.
+`scripts/experiments/lomiri-close-all-windows.patch` (applies unchanged to
+`bc4949e`). Tested with four apps open, twice, with zero Lomiri restarts.
 
 ## 10. lomiri: taking a screenshot from the power dialog aborts the session (MR)
 
@@ -130,7 +130,8 @@ inside its own `onClicked`, destroying QML content whose handler is still on the
 stack ("Object destroyed while one of its QML signal handlers is in progress");
 the session later aborts in `QQmlData::destroyed`. Deferring both calls with
 `Qt.callLater` fixes it. Patch:
-`scripts/experiments/lomiri-screenshot-dialog-defer.patch`.
+`scripts/experiments/lomiri-screenshot-dialog-defer.patch` (applies unchanged to
+`bc4949e`).
 
 ## 11. lxc-android-config: apparmor.service fails when channel.ini has no build_number
 
