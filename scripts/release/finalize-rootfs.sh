@@ -35,6 +35,10 @@ fi
 # Kernel 4.14 needs the installed polkit helper in its supported legacy mode.
 bash "$HERE/configure-polkit-legacy.sh" "$ROOT"
 
+# The chroot steps above run without /dev mounted, so their redirections leave a
+# plain file named /dev/null in the image.
+[ -c "$ROOT/dev/null" ] || rm -f "$ROOT/dev/null"
+
 # DEVEL turns this into a debug build: sshd on, root password set, adb
 # unlocked, USB networking up. Kept out of release builds on purpose.
 if [ -n "${DEVEL:-}" ]; then

@@ -34,13 +34,13 @@ Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI
 ## Next: one recovery session (owner present, battery at least 40%)
 
 Staged in `/home/phablet/a50-next` (recovery: `/data/user-data/phablet/a50-next`):
-`boot-mtp.img` `bf3ed57b…`, `overlay-system.tar` `29ef98c8…`,
+`boot-mtp.img` `bf3ed57b…`, `overlay-system.tar` `f3b67917…`,
 `apply-overlay-recovery.sh`. From recovery (root ADB), one line each:
 
 ```sh
 mount /data; mkdir -p /tmp/s; mount -t ext4 /dev/block/by-name/system /tmp/s
 N=/data/user-data/phablet/a50-next; K=/data/a50-kernel-test
-sh $N/apply-overlay-recovery.sh $N/overlay-system.tar 29ef98c882f2bb2fc4dcef33bb60f9efc700c2039b7022560fd4eee06ac1d1d6 /tmp/s /data
+sh $N/apply-overlay-recovery.sh $N/overlay-system.tar f3b67917493625e4edddd5deaa331db326793df66e2570446298aab8ec1b5d38 /tmp/s /data
 sh $K/flash-boot-image.sh $N/boot-mtp.img bf3ed57ba0dcd07e3cebe2c3c581ed81c1d7ab487463c3d50fc2e2c881a12a71 dc71ee9c6cc8890847ecfe83f14cf623fe9d7155ea40c3594ae3520ee885da51 53624832
 umount /tmp/s; umount /data
 ```
@@ -58,11 +58,24 @@ Rootfs `f9c29f23…` (v532, archived in
 makes 14 of our 20 packages obsolete. `tar` and `waydroid` stay. The four Lomiri
 packages go too: MR 331 covers the window state, but the "Restart with several
 apps open" fix is not upstream yet (draft 9), so expect that bug until it lands.
-This is a large shell change. Rollback: before the OTA, in recovery, copy the
-system partition to `/data/a50-ota-test/system-ota3.img` with `dd` and compare
-hashes (5.1 GiB; 85 GB free). OTA 3 can also be reinstalled from
-`inputs-20261017`. Method and test recovery: [065](experiments/065-system-partition-ota.md).
-Recheck scaling, Recents, cutouts, camera, Waydroid and login.
+This is a large shell change. **Built, not installed:** `dl/ota-update4/`
+(`prepare-local-ota.sh`, `FORMAT=1`): rootfs `ba2c6905…`, device tarball
+`db3b79a1…` (commit `54afb25`, boot-mtp, recovery 572d), GSI 1585. Checked
+offline: 1657 packages all `install ok installed`, no official path lost, and
+upstream changed no existing unit in `/etc/systemd` since October (four added).
+
+Run it only after the session above: `apply-overlay-recovery.sh` is what removes
+our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
+
+1. Rollback copy: `dd if=/dev/block/by-name/system of=/data/a50-ota-test/system-ota3.img bs=4M`,
+   then compare `sha256sum` of both (5.1 GiB; 85 GB free). Return path: `dd` it
+   back and flash `boot-mtp.img` or `boot-rf2sp.img`.
+2. Flash the test recovery with `flash-recovery-image.sh dl/recovery/recovery-TEST-nosig.img`
+   (`36cc0fd6…`, current `b2c75255…`, 60893184 bytes) and reboot to recovery.
+3. Push `*.tar.xz`, `*.asc` and, last, `ubuntu_command` to `/cache/recovery/`;
+   compare with `SHA256SUMS`; `adb reboot recovery`. The update puts the normal
+   recovery back by itself.
+4. Check: scaling, Recents, cutouts, camera, Waydroid, login, sound, suspend.
 
 ## Upstream state
 
@@ -75,6 +88,7 @@ Recheck scaling, Recents, cutouts, camera, Waydroid and login.
 
 ## Host notes
 
-About 20 GB free on C:. Verified duplicates of released files were deleted from
+About 18 GB free on C:. Three old rootfs files (8 Sep, 23 Sep, 2 Oct) were deleted
+with the owner's approval on 23 December; nothing uses them. Verified duplicates of released files were deleted from
 `dl/`; `fetch-release-inputs.sh` restores them. Preserve `a50-halium/out-aa*`
 and other projects' Docker data.
