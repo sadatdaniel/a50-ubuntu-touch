@@ -31,7 +31,7 @@ Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI
 
 `build-device-tarball.sh` now checks links, modes and paths on its own output.
 
-## Recovery session, 23 December 17:35: overlay and MTP kernel installed
+## Recovery session, 23 December 16:35: overlay and MTP kernel installed
 
 The steps below ran without errors (57 files backed up, 16 added). First boot:
 `systemctl is-system-running` = running, **zero failed units**, GPS helper
