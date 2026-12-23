@@ -2,6 +2,13 @@
 
 Start new work with [session handoff 23](SESSION-HANDOFF-23.md). Entries below are history, newest first; links to older handoffs inside them are historical.
 
+23 December: fingerprint support is closed (owner's decision). Overlay fixes and
+the standard-MTP kernel are installed: zero failed units, MTP file copy verified
+both ways, sound and wake-up confirmed by the owner. The carried packages fell
+from 20 to 2 on the official rootfs of the same day; OTA 4 is assembled, not
+installed. See [handoff 23](SESSION-HANDOFF-23.md) and
+[067](experiments/067-december-audit.md).
+
 Fresh-rootfs cohort gate, 16 October: PASS. After the owner's copy-only sudo export, all 18 locked archives install via native APT into official rootfs 809e340e with exactly 13 cohort changes, apt check clean and empty audit. The first run exposed that the image installer's `--no-download` blocks local archives, so its real install had never worked; it now disables sources instead. Same-day log check on the 6-day aa17 boot: no service restarts, core dumps or OOM, but Waydroid's camera provider has regressed into a 5-second restart loop (013 helper runs only once per container start). See [060](experiments/060-upstream-input-retention.md).
 
 Upstream/input review, 11 October afternoon: phone on aa17 (build #6; aa18 is #7), same boot as the soak, root RO, AppArmor Y, failed units zero. Halium PR 84 is still open and unchanged; our hybris-patches pin is the halium-11.0 head. Jenkins kept only the last ~30 GSI artifacts: pinned 1542 is now 404 upstream, so the gitignored local copy (hash verified) is the only source. Build 1578 adds six frameworks/av security fixes; PR 84 still applies unchanged. Sixteen of the 18 cohort archives are now preserved and hash-verified on the host; the Lomiri CI artifact would have expired 13 October. The tar and Waydroid archives are only in root-only phone evidence. A fresh-rootfs APT simulation shows the cohort downgrades QtMir (.84 to .83) and Settings (.490 to .487); 184 non-cohort packages are newer than on the phone. Gated fresh-rootfs test is ready but pending. See [060](experiments/060-upstream-input-retention.md).

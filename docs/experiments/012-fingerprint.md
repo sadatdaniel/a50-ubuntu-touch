@@ -1,5 +1,10 @@
 # Experiment 012 — fingerprint reader
 
+> **Closed 23 December 2026 by the owner.** The port does not support the
+> fingerprint reader and no further work is planned. The findings below stay as a
+> record. The biometryd permission drop-in stays too: without it, opening the
+> Fingerprint page crashed System Settings.
+
 **Date:** 2026-09-05 · **Status:** 🟠 permission wall fixed; capture blocked by optical-sensor HBM · **Device needed:** yes
 
 ## Hardware
