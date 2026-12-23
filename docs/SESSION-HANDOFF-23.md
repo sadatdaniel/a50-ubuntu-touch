@@ -80,12 +80,14 @@ Installed in about two minutes after a verified copy of the old system partition
 (`/data/a50-ota-test/system-ota3.img`, `66013710…`, identical to the partition,
 mounts read-only). Lomiri 0.6.90 on Mir 2 starts, the owner can unlock, scale is
 2.625 (grid unit 21), sound sinks, Wi-Fi and all A50 units are up, user files are
-unchanged. **One defect:** `apparmor.service` failed, so apps run unconfined. Our
+unchanged. **One defect, fixed the same day:** `apparmor.service` failed, so apps ran unconfined. Our
 version tarball lacked `build_number` (as does UBports' `prepare-fake-ota.sh`), and
 a new upstream pre-start check exits 1 without it (draft 11).
-`prepare-local-ota.sh` now requires `BUILD_NUMBER`. Repair on this phone, in
-recovery: add `build_number: 4` to `/etc/system-image/channel.ini` on the system
-partition. Next local OTA: `BUILD_NUMBER=5`.
+`prepare-local-ota.sh` now requires `BUILD_NUMBER`. Repaired on this
+phone from recovery by adding `build_number: 4` to `/etc/system-image/channel.ini`
+on the system partition: zero failed units, profiles enforcing, no denials. Next local OTA: `BUILD_NUMBER=5`.
+User data compared as root before and after: identical counts. **Owner checks
+open:** size and cutout, Recents, camera, Waydroid, sound, sleep.
 
 **Rollback:** `dd if=/data/a50-ota-test/system-ota3.img of=/dev/block/by-name/system
 bs=4M` in recovery; boot stays `boot-mtp.img`.
