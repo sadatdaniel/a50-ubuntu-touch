@@ -1,0 +1,3 @@
+# mtp-server runs as phablet. Same ownership as Halium's own 65-android.rules;
+# needs the kernel's standard f_mtp driver (a50-halium --standard-mtp).
+ACTION=="add", KERNEL=="mtp_usb", SUBSYSTEM=="misc", OWNER="root", GROUP="plugdev", MODE="0660"

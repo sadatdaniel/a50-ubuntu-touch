@@ -15,7 +15,7 @@ printf 'a50-startup-check 120000000000\n' > /sys/power/wake_lock
 trap 'printf "a50-startup-check\n" > /sys/power/wake_unlock' EXIT
 if [ "$source" = --installed ]; then
     # Check the normal packaged unit without creating a runtime override.
-    [ "$(systemctl show "$unit" -p FragmentPath --value)" = /etc/systemd/system/$unit ]
+    [ "$(systemctl show "$unit" -p FragmentPath --value)" = /usr/lib/systemd/system/$unit ]
     systemctl is-active --quiet "$unit"
 else
     [ ! -e "$stage" ]

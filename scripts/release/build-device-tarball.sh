@@ -70,7 +70,8 @@ SRC="$HERE/overlay/system"
 if [ -z "${DIRTY:-}" ] && git -C "$HERE" rev-parse --verify HEAD >/dev/null 2>&1; then
     EXPORT="$TMP/export"
     mkdir -p "$EXPORT"
-    git -C "$HERE" archive --format=tar HEAD overlay/system | tar -x -C "$EXPORT"
+    # git archive defaults to umask 0002, i.e. group-writable files.
+    git -C "$HERE" -c tar.umask=0022 archive --format=tar HEAD overlay/system | tar -x -C "$EXPORT"
     SRC="$EXPORT/overlay/system"
     echo "I: overlay taken from commit $(git -C "$HERE" rev-parse --short HEAD)"
 else
@@ -104,6 +105,7 @@ tar -cJf "$OUT/device_${deviceinfo_codename}.tar.xz" -C "$TMP" \
     --owner=root --group=root --numeric-owner \
     --sort=name --mtime="@${SOURCE_DATE_EPOCH:-0}" \
     partitions/ system/
+python3 "$HERE/scripts/experiments/test-startup-links.py" "$OUT/device_${deviceinfo_codename}.tar.xz"
 echo "$(date +%Y%m%d)-$$" > "$OUT/device_${deviceinfo_codename}.tar.build"
 
 echo "I: $OUT/device_${deviceinfo_codename}.tar.xz"
