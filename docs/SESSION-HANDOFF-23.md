@@ -137,10 +137,10 @@ workaround is to close all apps first. The docs send such fixes upstream, so thi
 goes there (draft 9). A QML workaround in the overlay was written and reverted the
 same day (`76ce736`); do not reinstate it without the owner's OK.
 
-**Open decision:** the overlay still replaces Lomiri's `Dialogs.qml` for the
-screenshot crash (draft 10). That is the same kind of patch. It once froze an old
-copy and lost "Restart to Recovery". Remove it once draft 10 is accepted, or earlier
-if the owner agrees.
+**Owner's decision, 23 December:** keep the overlay's `Dialogs.qml` (screenshot
+crash, draft 10) until UBports accepts that fix, then delete the file. Until then,
+compare it with upstream at every rootfs update: an old copy once lost "Restart to
+Recovery".
 
 ## How OTA 4 was built
 
