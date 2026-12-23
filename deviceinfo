@@ -151,8 +151,7 @@ deviceinfo_kernel_clang_revision="proton-13"
 #     vdso32/host-lld fixes. Without LLVM=1 the tools use GCC 4.9's GNU as,
 #     which rejects the tree's -march=armv8-a+crypto+crc+sha2+aes
 #     (conventional-build run 39165242393).
-# 2026-12-23: build.sh exports LLVM=1 LLVM_IAS=1 itself; see the note there.
-deviceinfo_kernel_llvm_compile="false"
+deviceinfo_kernel_llvm_compile="true"
 
 # [V] `build.sh -v recovery` emits arch/arm64/boot/Image, uncompressed, with
 #     the DTB already inside it - the known-good boot images carry no separate

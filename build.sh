@@ -24,9 +24,6 @@ if [ "$(. ./deviceinfo && echo "$deviceinfo_kernel_clang_revision")" = proton-13
         git -C "$CLANG_DIR" checkout -q --detach FETCH_HEAD
     fi
     [ "$(git -C "$CLANG_DIR" rev-parse HEAD)" = "$CLANG_COMMIT" ] || { echo "E: clang is not at $CLANG_COMMIT" >&2; exit 1; }
-    # Not deviceinfo_kernel_llvm_compile: that links the host tools against
-    # compiler-rt, which this package lacks. Same approach as the OnePlus 9 port.
-    export LLVM=1 LLVM_IAS=1
 fi
 # The Samsung kernel Makefile turns PLATFORM_VERSION into -DANDROID_VERSION /
 # -DANDROID_MAJOR_VERSION (used by Wi-Fi, camera ISP and sdcardfs code). The
