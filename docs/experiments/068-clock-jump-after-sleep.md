@@ -38,3 +38,19 @@ add up. **Not tested on the phone yet.**
 
 **Pass criteria.** After at least 50 wakes, `CLOCK_BOOTTIME` agrees with the corrected
 wall clock within 2 s, and sleep, wake and alarms still work.
+
+## Test image (24 December, not installed yet)
+
+CI run 51534711236, `boot-rtc-sleep.img` `771f90df…` (53825536 bytes). Compared with the
+running GCC kernel: same config, `Module.symvers`, load addresses and ramdisk files; the
+`samsung,exynos9610` check is present. Running kernel backed up as `boot-conv-gcc.img` in
+release `inputs-20261223`. In recovery, after `mount /data`:
+
+```sh
+N=/data/user-data/phablet/a50-next K=/data/a50-kernel-test
+NEW=771f90dff7d27999d294093cdd56253ad548e3d46d0d914cdf6c3e5b0852e11c
+OLD=47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b
+sh $K/flash-boot-image.sh $N/boot-rtc-sleep.img $NEW $OLD 53825536
+# back:
+sh $K/flash-boot-image.sh $N/boot-conv-gcc.img $OLD $NEW 53825536
+```
