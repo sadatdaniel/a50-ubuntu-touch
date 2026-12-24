@@ -212,6 +212,19 @@ our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
    recovery back by itself.
 4. Check: scaling, Recents, cutouts, camera, Waydroid, login, sound, suspend.
 
+## Night of 23 to 24 December: health check
+
+- 13 h up, 91% asleep, 0 failed units, no crash files found, no kernel errors in the part of
+  the log still available.
+- Unplugged with Wi-Fi, Waydroid and about ten apps open: 99% at 22:04, 91% at 05:29 and
+  still 91% in the morning. That is about twice the 9% a day of 2 to 9 December; not
+  the same conditions, cause not proven. Wi-Fi caused 8 of the 17 wakes still in the kernel log.
+- **New bug:** the clock gains about 0.6 s at every wake, which also shortens the
+  journal to about 2.5 h: [068](experiments/068-clock-jump-after-sleep.md).
+- Load average of 17 is harmless: 16 vendor kernel threads wait in state D, CPU 98% idle.
+- Both SIM slots are empty (the card was moved), so calls, SMS and data are untested on
+  the GCC kernel.
+
 ## Reading the kernel log
 
 Use `adb shell dmesg` (works without root). `journalctl -k` is always empty here:
