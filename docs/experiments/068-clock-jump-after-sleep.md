@@ -20,11 +20,21 @@ the kernel treats as reliable in suspend (`CLOCK_SOURCE_SUSPEND_NONSTOP`). The e
 hardware reason is not known. Not known either: whether the Proton kernel did the
 same; its logs are gone.
 
-**Conventional option, not tested.** The device tree property
-`arm,no-tick-in-suspend` (`Documentation/devicetree/bindings/arm/arch_timer.txt`,
-used by many mainline SoCs) makes the kernel use the RTC instead. The RTC counts whole
-seconds, so small steps can remain, but the error should no longer add up. No report
-for this SoC was found in a web search.
+**Documented fix.** The device tree property `arm,no-tick-in-suspend`
+(`Documentation/devicetree/bindings/arm/arch_timer.txt`) makes the kernel use the RTC
+instead. Many mainline SoCs use it, and so does a Galaxy Note 8 port for the related
+Exynos 8895 (nhansp/android_kernel_samsung_universal8895-devicetrees, d90329fecc).
+
+**Why it needs a kernel change here (custom).** The A50 loads its DTB from the separate
+`dtb` partition, which holds Samsung's file; the boot image contains no DTB. A first
+build that only changed the DTS (run 51532316722) could not work and was deleted. We do
+not write `dtb`: recovery most likely uses it too, so a bad file could leave only
+download mode. Kernel branch `halium-a50-ut-rtc-sleep` (02b94cb8) sets the same switch
+in `arm_arch_timer.c` for `samsung,exynos9610`. Remove it once the port ships its own
+DTB with the property.
+
+The RTC counts whole seconds, so small steps can remain, but the error should no longer
+add up. **Not tested on the phone yet.**
 
 **Pass criteria.** After at least 50 wakes, `CLOCK_BOOTTIME` agrees with the corrected
 wall clock within 2 s, and sleep, wake and alarms still work.
