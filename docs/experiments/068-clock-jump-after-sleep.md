@@ -34,12 +34,12 @@ in `arm_arch_timer.c` for `samsung,exynos9610`. Remove it once the port ships it
 DTB with the property.
 
 The RTC counts whole seconds, so small steps can remain, but the error should no longer
-add up. **Not tested on the phone yet.**
+add up. **Installed on 24 December; the sleep test is still open.**
 
 **Pass criteria.** After at least 50 wakes, `CLOCK_BOOTTIME` agrees with the corrected
 wall clock within 2 s, and sleep, wake and alarms still work.
 
-## Test image (24 December, not installed yet)
+## Test image (24 December: installed 08:46, boots; sleep test pending)
 
 CI run 51534711236, `boot-rtc-sleep.img` `771f90df…` (53825536 bytes). Compared with the
 running GCC kernel: same config, `Module.symvers`, load addresses and ramdisk files; the

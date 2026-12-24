@@ -225,6 +225,10 @@ our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
 - Both SIM slots are empty (the card was moved), so calls, SMS and data are untested on
   the GCC kernel.
 
+**Kernel on the phone since 24 December 08:46:** test image `boot-rtc-sleep.img` `771f90df…`
+(custom clock workaround, owner approved). It boots with zero failed units; the sleep
+test is open. Rollback commands: [068](experiments/068-clock-jump-after-sleep.md).
+
 ## Reading the kernel log
 
 Use `adb shell dmesg` (works without root). `journalctl -k` is always empty here:
