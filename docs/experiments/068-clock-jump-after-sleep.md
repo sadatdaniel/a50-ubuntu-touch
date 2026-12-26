@@ -27,7 +27,7 @@ Kernel branch `halium-a50-ut-rtc-sync` (`468616f1`, `c0f34d8e`), CI run 51926270
 Image `boot-rtc-sync.img` `c8693ff4…`
 (53825536 bytes): same config, ramdisk files and load addresses as the GCC kernel; only
 `rtc_*` interfaces changed, and no loadable modules are in use.
-**Not tested on the phone yet.**
+Installed on 26 December; results below.
 
 **Pass criteria.** After an NTP sync the RTC is within 50 ms of the system clock; after at
 least 50 wakes `CLOCK_BOOTTIME` agrees with the wall clock within 5 s; the journal keeps
