@@ -88,35 +88,46 @@ You will lose everything on the phone. Back it up first.
 
 ## Install
 
-Clean-install validation on 3 October 2026 exposed boot defects. Current source
-uses the supported self-contained `ubuntu.img` layout and native LXC hooks;
-the USB kernel correction is awaiting a fresh boot test. Earlier release ZIPs
-predate these corrections. See [the clean startup record](docs/experiments/035-clean-startup-layout.md)
-and [release backlog](docs/release-validation-backlog.md) before testing.
+> **Beta, not published yet.** The zips in Releases are from September 2026, use an
+> older layout and were never tested on a phone: do not use them. The current zip is
+> built and tested off the phone; it still needs its first install on hardware.
 
-> The zips in Releases are from September 2026 and older than the status below.
-> There is no installer yet for the current system (official rootfs of 23
-> December, system-partition layout); it depends on the
-> [official port](docs/official-port-plan.md).
+Copy the zip to the phone (SD card, or `adb push` from TWRP), then:
 
-Download the zip from
-[Releases](https://github.com/sadatdaniel/a50-ubuntu-touch/releases), copy it to
-the phone (SD card, internal storage, or `adb push` from TWRP), then:
+**TWRP, Install, select `ubuntu-touch-a50-*.zip`, swipe.** Then **Reboot, System**. If
+TWRP offers to install its app, choose *Do not install*.
 
-**TWRP, Install, select `ubuntu-touch-a50-*.zip`, swipe.**
-
-It takes about ten minutes: 6 GB of rootfs are written to `/data`, then read
-back and hashed. Then **Reboot, System**.
-
-The installer writes exactly two things, and verifies both by reading them back:
+The installer checks the phone and the whole download first, then writes two things
+and reads both back:
 
 | what | where |
 | --- | --- |
-| `boot.img` - kernel + Halium initramfs | the `boot` partition (`sda14`, 57,671,680 bytes) |
-| `rootfs.img` - Ubuntu Touch 26.04 + Halium 11 GSI + this port | `/data/ubuntu.img`, loop-mounted as `/` (current source) |
+| `rootfs.img` - Ubuntu Touch 26.04 + Halium 11 GSI + this port | the `system` partition |
+| `boot.img` - kernel + Halium initramfs | the `boot` partition |
 
-It does **not** touch `vendor`, `system`, `efs`, `modem`, `recovery` or the
-bootloader. TWRP stays installed and remains the way back.
+It does **not** touch `vendor`, `efs`, `modem`, `recovery` or the bootloader. TWRP
+stays installed and remains the way back.
+
+**Updating:** install the newer zip the same way, *without* formatting. Apps, files and
+settings live on `/data`, which the installer does not write to. Changes made to the
+system itself (`apt`, edits under `/usr`) are replaced. Settings, Updates does not
+offer updates; that needs the [official port](docs/official-port-plan.md).
+
+### 64 GB, 128 GB, 4 GB and 6 GB phones
+
+One zip for all of them. The installer finds partitions by name and measures them, and
+only user data should differ with storage size, so there is no size to choose. It stops before
+writing if
+
+* the phone is not an `SM-A505F` (it reads the model from the bootloader version)
+* the `system` partition is smaller than the image (5300 MiB)
+* the `vendor` partition is not Samsung's Android 11
+* `/data` is encrypted, still holds Android, or holds a September test build
+* the zip is damaged
+
+Only a 128 GB phone with 4 GB of memory has run this port. Public Android device trees
+for the A50 list the same boot, recovery and system sizes; one lists a larger system
+partition, which is fine.
 
 First boot takes two to five minutes. If it does not reach the setup wizard,
 plug in USB and `telnet 192.168.2.15` - the Halium initramfs runs a debug shell
@@ -306,12 +317,12 @@ image installation/clean boot remain pending; these are candidate build steps.
 cd a50-ubuntu-touch
 # boot.img: partitions/boot.img from out/device_a50.tar.xz of step 1
 sudo ./scripts/release/build-device-tarball.sh --boot boot.img
-sudo ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages
+sudo BUILD_NUMBER=5 ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages
      ./scripts/release/make-installer-zip.sh  --version "$(date -u +%F)"
 
 # ...or the debug build: same thing, plus sshd, a root password, USB
 # networking and unlocked ADB
-sudo ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --devel
+sudo BUILD_NUMBER=5 ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --devel
      ./scripts/release/make-installer-zip.sh  --version "$(date -u +%F)" --variant devel
 ```
 

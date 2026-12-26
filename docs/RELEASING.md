@@ -1,9 +1,7 @@
 # Cutting a release
 
-11 October 2026: these are development candidate instructions. The archived
-ZIP does not contain every recent fix, and a stable release is still blocked
-on the corrected GSI, actual offline native package installation, clean boot,
-recovery and signed OTA tests. Read [059](experiments/059-image-package-integration.md).
+26 December 2026: the zip installs the **system-partition** layout, the same one the
+OTA updates use. It has not been installed on a phone yet.
 
 A release of this port is **one file**: a recovery-flashable zip that installs
 a boot image and a rootfs and nothing else. This file is how it is built, what
@@ -43,7 +41,8 @@ ubuntu-touch-a50-26.04-1.x-YYYY-MM-DD.zip
 └── install/
     ├── a50-install.sh    the install, readable and dry-runnable on its own
     ├── boot.img          kernel + Halium initramfs
-    ├── rootfs.img.gz     Ubuntu Touch 26.04 + Halium 11 GSI + this port
+    ├── rootfs.img.gz.NN  Ubuntu Touch 26.04 + Halium 11 GSI + this port, in 128 MiB parts
+    │                     (TWRP's unzip loads a whole entry into memory)
     ├── manifest.txt      what this build is made of
     ├── validated-packages.lock  the tested native package inputs
     └── SHA256SUMS        of the UNCOMPRESSED artifacts
@@ -56,17 +55,13 @@ that is what the installer reads back and compares.
 
 * Docker, or any Linux host where you can be root and use a loop device.
   Native ARM64 execution or configured binfmt is required for package installation.
-* The exact 18-package bundle from [059](experiments/059-image-package-integration.md),
+* The package bundle of `scripts/release/validated-packages.lock`,
   restored to `dl/validated-packages` by `scripts/release/fetch-release-inputs.sh`;
   archive/metadata validation must pass.
-* A boot image built by [a50-halium](https://github.com/sadatdaniel/a50-halium)
-  — `build/build-kernel.sh --profile full --firmware DIR`, then
-  `build/make-boot-image.sh --port ubports`. Or take one straight from that
-  repository's `a50-ubports-halium-*` release, which is also the donor the
-  packer wants. **The kernel that ships must be one that has been booted on
-  the device.**
-* About 10 GB of scratch space. The rootfs image is 6 GB and is compressed to
-  roughly 1.3 GB.
+* A boot image from `./build.sh` or the `conventional-build` workflow. **It must be one
+  that has booted on the device.**
+* About 10 GB of scratch space. The rootfs image is 5.2 GiB and compresses to about
+  1.3 GB.
 
 ## The three steps
 
@@ -75,20 +70,18 @@ that is what the installer reads back and compares.
 sudo ./scripts/release/build-device-tarball.sh --boot /path/to/boot.img --out out
 
 # 2. the rootfs image: UT rootfs + Halium GSI + the device tarball, in one ext4
-sudo ./scripts/release/build-rootfs-image.sh --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --out out
+sudo BUILD_NUMBER=N ./scripts/release/build-rootfs-image.sh --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --out out
 
 # 3. the flashable zip
-./scripts/release/make-installer-zip.sh --out out --version "$(date -u +%F)" \
-    --manifest /path/to/a50-halium/out/build-manifest.txt
+./scripts/release/make-installer-zip.sh --out out --version "$(date -u +%F)"
 
 # then the debug build: steps 2 and 3 again, with --devel / --variant devel
-sudo ./scripts/release/build-rootfs-image.sh --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --out out --devel
-./scripts/release/make-installer-zip.sh --out out --version "$(date -u +%F)" \
-    --variant devel --manifest /path/to/a50-halium/out/build-manifest.txt
+sudo BUILD_NUMBER=N ./scripts/release/build-rootfs-image.sh --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --out out --devel
+./scripts/release/make-installer-zip.sh --out out --version "$(date -u +%F)" --variant devel
 ```
 
 Step 2 overwrites `out/rootfs.img`, so build and zip one variant fully before
-starting the other. Each image is 6 GB and each zip is about 1.3 GB, so budget
+starting the other. Raise `BUILD_NUMBER` for every release. Each image is 5.2 GiB and each zip is about 1.3 GB, so budget
 roughly 16 GB of scratch for both.
 
 In a container on an ARM64-capable builder, all three at once:
@@ -98,10 +91,10 @@ docker run --rm --privileged \
     -v "$PWD:/repo" -v a50-build:/w -v /path/to/artifacts:/s \
     ubuntu:22.04 bash -c '
         apt-get update -qq && apt-get install -y -qq --no-install-recommends \
-            curl ca-certificates xz-utils e2fsprogs git zip unzip pigz python3
+            curl ca-certificates xz-utils e2fsprogs git zip unzip pigz python3 cpio
         cd /repo
         ./scripts/release/build-device-tarball.sh --boot /s/boot.img --out /w/out
-        ./scripts/release/build-rootfs-image.sh --device-tarball /w/out/device_a50.tar.xz --package-bundle /repo/dl/validated-packages --out /w/out
+        BUILD_NUMBER=N ./scripts/release/build-rootfs-image.sh --device-tarball /w/out/device_a50.tar.xz --package-bundle /repo/dl/validated-packages --out /w/out
         ./scripts/release/make-installer-zip.sh --out /w/out --version "$(date -u +%F)"
     '
 ```
@@ -138,12 +131,6 @@ build step (059), following the official rootfs-builder convention. Device
 settings are applied afterward. Build success stamps and actual GSI input
 records prevent the ZIP from silently packaging a partial or mislabeled image.
 
-A third difference is not a deviation but a limitation: **the kernel is not
-built by the adaptation tools.** `./build.sh` (upstream's path) does build one,
-and it has never been boot-tested on this device — see `docs/kernel.md`. Until
-it is, the release ships a50-halium's kernel and the CI `build` job is a
-compile check, not a source of releases.
-
 ## What is verified, and what is not
 
 Verified in the build, every time:
@@ -154,7 +141,7 @@ Verified in the build, every time:
 | every port file is present in the finished image, with its mode | mount the image and look; see the check list below |
 | the Halium GSI is present as `android-rootfs.img` | same |
 | `/etc/resolv.conf` points at NetworkManager, not at a build-host DNS | same |
-| the installer detects the right partitions, verifies both artifacts, and reads the boot partition back | run the zip against loop devices under `busybox sh` |
+| the installer finds and measures the partitions, refuses the wrong phone, and reads both writes back | `test-installer.sh`, below |
 
 For a debug build, also check the five things `add-devel-access.sh` changes -
 the drop-in, the enabled units, `ADBD_SECURE`, and that the hash in
@@ -172,22 +159,12 @@ work with `grep -q "^root:\$6\$"`, which is not the pattern it looks like - the
 shell strips the backslashes and grep reads the trailing `$` as an anchor. It
 failed on a `/etc/shadow` that had been written correctly.
 
-The installer test below is worth doing before every release, because it is the
-only thing that exercises the installer with the same toolbox TWRP has:
+Run the installer test before every release. It uses the shell, `unzip` and `dd` of a
+real recovery image, against loop devices:
 
 ```sh
-# fake partitions, busybox applets first on PATH, then run the zip's own script
-truncate -s 57671680 boot.part && BOOTLOOP=$(losetup --show -f boot.part)
-truncate -s 8G data.part && mkfs.ext4 -qF data.part && DATALOOP=$(losetup --show -f data.part)
-mkdir -p /data /dev/block/by-name && mount $DATALOOP /data
-ln -sf $BOOTLOOP /dev/block/by-name/boot
-ln -sf $DATALOOP /dev/block/by-name/userdata
-busybox --install -s /bb && PATH=/bb:$PATH
-ZIP=out/ubuntu-touch-a50-*.zip /bb/sh -c '
-    ui_print() { echo "  | $1"; }; abort() { echo "  !! $1"; exit 1; }
-    TMP=/tmp/a50-install; mkdir -p $TMP
-    unzip -o "$ZIP" install/a50-install.sh -d "$TMP" >/dev/null
-    . "$TMP/install/a50-install.sh"'
+sudo ./scripts/release/test-installer.sh twrp.img                # refusals, storage layouts
+sudo ./scripts/release/test-installer.sh twrp.img out/ubuntu-touch-a50-*.zip   # the real zip
 ```
 
 **Not verified, and the release notes must say so:** that this exact zip has

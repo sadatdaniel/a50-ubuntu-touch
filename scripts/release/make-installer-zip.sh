@@ -7,7 +7,7 @@
 # only way in is Odin (which takes signed Samsung tarballs, not raw images) or
 # a custom recovery. TWRP exists and is well tested for the A50, so the
 # flashable zip is this port's equivalent of the fastboot sequence, and it
-# writes exactly what fastboot would: the boot partition and the rootfs.
+# writes exactly what fastboot would: the boot and system partitions.
 #
 #   ./scripts/release/make-installer-zip.sh --out DIR --version 2026-09-06
 set -euo pipefail
@@ -48,11 +48,11 @@ cp "$BOOT" "$STAGE/install/boot.img"
 echo "I: compressing the rootfs (this is the slow part)"
 # pigz when it is available - the stream is ordinary gzip either way, and the
 # phone-side "gzip -dc" cannot tell the difference, but this is a 6 GB file.
-if command -v pigz >/dev/null 2>&1; then
-    pigz -9 -c "$ROOTFS" > "$STAGE/install/rootfs.img.gz"
-else
-    gzip -9 -c "$ROOTFS" > "$STAGE/install/rootfs.img.gz"
-fi
+gz=gzip; ! command -v pigz >/dev/null 2>&1 || gz=pigz
+# In parts: TWRP's unzip loads a whole entry into memory.
+"$gz" -9 -c "$ROOTFS" | split -b 128M -d - "$STAGE/install/rootfs.img.gz."
+rootfs_bytes=$(stat -c%s "$ROOTFS")
+[ $((rootfs_bytes % 1048576)) = 0 ] || { echo "E: rootfs.img is not a whole number of MiB" >&2; exit 1; }
 
 {
     echo "device=${deviceinfo_codename} (${deviceinfo_manufacturer} ${deviceinfo_name})"
@@ -60,8 +60,9 @@ fi
     echo "halium=${deviceinfo_halium_version}"
     echo "version=${VERSION}"
     echo "variant=${VARIANT}"
-    echo "rootfs_target=/data/ubuntu.img"
-    echo "rootfs_bytes=$(stat -c%s "$ROOTFS")"
+    echo "rootfs_target=system partition"
+    echo "rootfs_mib=$((rootfs_bytes / 1048576))"
+    echo "rootfs_parts=$(cd "$STAGE/install" && echo rootfs.img.gz.*)"
     echo "boot_bytes=$(stat -c%s "$BOOT")"
     # Which Android system is inside the rootfs. Unpinned this was unknowable
     # after the fact; gsi.lock pins it and build-rootfs-image.sh verifies it.
@@ -106,7 +107,7 @@ rm -f "$OUT/$ZIPNAME"
   cd "$STAGE"
   zip -q -r -9 "$OUT/$ZIPNAME" META-INF install/a50-install.sh \
                                install/manifest.txt install/SHA256SUMS install/validated-packages.lock install/boot.img
-  zip -q -0    "$OUT/$ZIPNAME" install/rootfs.img.gz
+  zip -q -0    "$OUT/$ZIPNAME" install/rootfs.img.gz.*
 )
 rm -rf "$STAGE"
 

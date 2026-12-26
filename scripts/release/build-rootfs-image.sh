@@ -76,6 +76,10 @@ SIZE="${SIZE:-${deviceinfo_system_partition_size:-3584M}}"
 CHANNEL="${CHANNEL:-${deviceinfo_ubuntu_touch_channel:-daily}}"
 OTA_CHANNEL="${deviceinfo_ubuntu_touch_release}/${deviceinfo_arch/aarch64/arm64}/android9plus/${CHANNEL}"
 
+# Raise it for every release. Without it lxc-android-config's pre-start check
+# fails and apparmor.service never loads (same rule as prepare-local-ota.sh).
+case "${BUILD_NUMBER:-}" in ""|*[!0-9]*) echo "E: set BUILD_NUMBER to a whole number" >&2; exit 1 ;; esac
+
 mkdir -p "$OUT" "$CACHE"
 
 # --- 1. the Ubuntu Touch rootfs --------------------------------------------
@@ -171,6 +175,7 @@ http_port: 80
 https_port: 443
 channel: $OTA_CHANNEL
 device: ${deviceinfo_codename}
+build_number: $BUILD_NUMBER
 EOF
 ln -sf ../client.ini "$VER/system/etc/system-image/config.d/00_default.ini"
 ln -sf ../channel.ini "$VER/system/etc/system-image/config.d/01_channel.ini"

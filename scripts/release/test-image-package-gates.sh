@@ -14,7 +14,7 @@ if bash "$TMP/repo/scripts/release/build-rootfs-image.sh" --device-tarball "$TMP
 fi
 grep -q -- '--package-bundle DIR is required' "$TMP/missing.log"
 printf boot > "$TMP/out/boot.img"
-printf rootfs > "$TMP/out/rootfs.img"
+truncate -s 1M "$TMP/out/rootfs.img"
 if bash "$TMP/repo/scripts/release/make-installer-zip.sh" --out "$TMP/out" > "$TMP/partial.log" 2>&1; then
     echo 'E: ZIP builder accepted unfinished image' >&2; exit 1
 fi

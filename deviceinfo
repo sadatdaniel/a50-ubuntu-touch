@@ -241,19 +241,18 @@ deviceinfo_ramdisk_compression="gzip"
 #     gitlab.com/uports/h10/oneplus-nord-n100.
 # deviceinfo_use_overlaystore="true"
 
-# [V] The size of rootfs.img, which on this device is a plain file at the root
-#     of userdata (/dev/block/sda32, 111 GB) and is loop-mounted as /. It is
-#     not a partition size, so it is free to be generous.
+# [V] The size of rootfs.img, written to the system partition.
 #
 #     MEASURED, 2026-09-06: the tools' 3584M default does not fit this port.
 #     Ubuntu Touch 26.04's own rootfs leaves 103 MB free in a 3584M image, and
 #     the Halium 11 GSI that goes in next is a 452 MB android-rootfs.img, so
-#     the build fails with "Wrote only 5632 of 10240 bytes". Contents come to
-#     about 3.9 GB; 6144M leaves ~2 GB free, which is enough for apt and for
-#     ordinary use. Waydroid wants roughly 2.5 GB more than that - grow the
-#     image afterwards, it is online and takes no reboot. See
-#     docs/device-provisioning.md.
-deviceinfo_system_partition_size="6144M"
+#     the build fails with "Wrote only 5632 of 10240 bytes".
+#
+#     2026-12-26: contents are 3.6 GiB. The rootfs lives on the system partition
+#     (the documented layout), so this is a hard limit: 5300 MiB = 5557452800 bytes, measured on
+#     the SM-A505F 128 GB and the value public A50 device trees use. The installer
+#     compares it with the real partition, so other storage sizes are safe.
+deviceinfo_system_partition_size="5300M"
 
 # [V] MEASURED 2026-09-09 off the running device, which the [?] above asked for:
 #     /sys/block/sda/queue/{logical,physical,hw_sector}_size all read 4096.

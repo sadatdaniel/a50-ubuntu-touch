@@ -11,11 +11,12 @@ It writes what the fastboot sequence would write, and nothing else:
 
 | | |
 | --- | --- |
+| `rootfs.img` | the `system` partition, found by name, at least as large as the image |
 | `boot.img` | the `boot` partition, found by name, checked to be exactly 57,671,680 bytes |
-| `rootfs.img` | `/data/rootfs.img`, which the Halium initramfs loop-mounts as `/` |
 
-`vendor`, `system`, `efs`, `modem`, `recovery` and the bootloader are not
-touched. Ubuntu Touch runs against Samsung's own stock Android 11 `/vendor`.
+`vendor`, `efs`, `modem`, `recovery` and the bootloader are not touched. `/data` is
+kept, so a newer zip installs over an older one. Ubuntu Touch runs against Samsung's
+own stock Android 11 `/vendor`.
 
 ## Layout
 
@@ -32,26 +33,27 @@ recovery:
 A50_DRYRUN=1 A50_ZIP=/path/to/ubuntu-touch-a50-*.zip sh install/a50-install.sh
 ```
 
-`docs/RELEASING.md` has the full harness that runs it against loop devices
-under `busybox sh`, which is what the recovery actually provides.
+[`scripts/release/test-installer.sh`](../scripts/release/test-installer.sh) runs it with
+the tools of a real recovery image against loop devices, no phone needed.
 
 ## What it refuses to do
 
-Each of these has cost someone a rebuild or a bricked boot somewhere, so they
-are checks and not warnings:
+Everything here is checked before the first write:
 
-* **A boot partition that is not 57,671,680 bytes** — that is not an SM-A505F,
-  or the partition table has been changed.
-* **A `/data` that will not mount** — on a phone still carrying stock Android
-  it is file-based-encrypted and TWRP cannot write to it. Format Data first.
-* **A `/data` that still holds an Android install** (`/data/system/packages.xml`)
-  — installing over it leaves Android's encryption policy in place and Ubuntu
-  Touch will not boot.
-* **Too little free space** for the expanded rootfs plus 256 MB.
-* **A boot partition that does not read back byte-for-byte** — `dd` returns 0
-  on a short write to a block device, so the read-back is the only thing that
-  proves the write. It aborts telling you not to reboot.
-* **A rootfs whose hash does not match** after writing.
+* **A phone that is not an SM-A505F**, read from the bootloader version. Other A50
+  models are untested; extend the check when someone has tried one.
+* **A `boot` partition that is not 57,671,680 bytes, or a `system` partition smaller
+  than the image.** Sizes are measured on the phone, so storage variants need no
+  separate zip.
+* **A `vendor` partition that is not Android 11.** Another Android 11 build only gets
+  a note.
+* **A `/data` that will not mount, or still holds Android** - encrypted, or with
+  Android's encryption policy still in place. Format Data first.
+* **A `/data` with `ubuntu.img` or `rootfs.img`** - a September test build.
+* **A damaged zip.** Both images are unpacked and hashed once before writing.
+
+Then `system` is written and read back, and only after that `boot`. If a read-back does
+not match, it says not to reboot and to install again.
 
 ## Updating an existing install
 
