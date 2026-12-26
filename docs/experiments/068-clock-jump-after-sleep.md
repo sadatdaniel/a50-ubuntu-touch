@@ -1,56 +1,50 @@
-# 068: the clock jumps ahead after every sleep (24 December 2026)
+# 068: the clock jumps ahead after every sleep (24 to 26 December 2026)
 
-**Symptom.** The journal kept only about 2.5 hours. journald started a new file at
-almost every wake and stopped at its default limit of 100 files.
+**Symptom.** The journal kept only a few hours. journald starts a new file whenever the
+wall clock moves backwards and stops at its default limit of 100 files. That happened at
+almost every wake: 92 of 92 file changes, by 0.50 to 0.71 s (median 0.57 s), whatever the
+sleep length. `CLOCK_BOOTTIME` gained 387 s on the corrected clock in 13 h.
 
-**Cause.** journald rotates when the wall clock moves backwards. After each wake the
-clock is ahead, then `systemd-timesyncd` sets it back.
+## Cause (proven on the phone, 26 December)
 
-| Check (GCC kernel, OTA 4, 13 h since boot) | Result |
-|---|---|
-| File changes where the wall clock went back | 92 of 92; monotonic clock 0 of 92 |
-| Correction per wake | median 0.57 s, range 0.50 to 0.71 s |
-| Depends on sleep length (0-5 s to over 120 s) | barely: 0.56 to 0.62 s |
-| `CLOCK_BOOTTIME` gained on the corrected wall clock | 387 s |
+1. Every 11 minutes `CONFIG_RTC_SYSTOHC` writes the NTP time to the RTC. Linux 4.14
+   always writes the next second 0.5 s early, as PC RTCs expect. The A50's S2MPU09 starts
+   the second at the write. Measured: RTC 0.34 s ahead before a write, 0.49 s after it
+   (0.5 s minus about 12 ms for the write).
+2. At resume `rtc_resume()` sets the system clock back to the RTC (`old_delta` stays 0
+   for errors under 2 s), so the error returns after every wake.
+3. `systemd-timesyncd` steps the clock back, and the cycle repeats.
 
-Without a network nothing corrects it, so the clock would run fast.
+Without a network the error stays below a second; it does not add up as first assumed.
+`CLOCK_BOOTTIME` does add up, because it counts every repeat as sleep.
 
-**Where.** `timekeeping_resume()` takes the sleep time from `arch_sys_counter`, which
-the kernel treats as reliable in suspend (`CLOCK_SOURCE_SUSPEND_NONSTOP`). The exact
-hardware reason is not known. Not known either: whether the Proton kernel did the
-same; its logs are gone.
+## Fix: upstream
 
-**Documented fix.** The device tree property `arm,no-tick-in-suspend`
-(`Documentation/devicetree/bindings/arm/arch_timer.txt`) makes the kernel use the RTC
-instead. Many mainline SoCs use it, and so does a Galaxy Note 8 port for the related
-Exynos 8895 (nhansp/android_kernel_samsung_universal8895-devicetrees, d90329fecc).
+Linux 4.15 fixed this in `0f295b0650c9` ("rtc: Allow rtc drivers to specify the tv_nsec
+value for ntp"). It applies to our tree with small context changes. As that commit asks,
+the RTC driver then sets its own value: `set_offset_nsec = 0` for the S2MPU09.
+Kernel branch `halium-a50-ut-rtc-sync` (`468616f1`, `c0f34d8e`), CI run 51926270028.
+**Not tested on the phone yet.**
 
-**Why it needs a kernel change here (custom).** The A50 loads its DTB from the separate
-`dtb` partition, which holds Samsung's file; the boot image contains no DTB. A first
-build that only changed the DTS (run 51532316722) could not work and was deleted. We do
-not write `dtb`: recovery most likely uses it too, so a bad file could leave only
-download mode. Kernel branch `halium-a50-ut-rtc-sleep` (02b94cb8) sets the same switch
-in `arm_arch_timer.c` for `samsung,exynos9610`. Remove it once the port ships its own
-DTB with the property.
+**Pass criteria.** After an NTP sync the RTC is within 50 ms of the system clock; after at
+least 50 wakes `CLOCK_BOOTTIME` agrees with the wall clock within 5 s; the journal keeps
+more than a day; sleep, wake and alarms still work.
 
-The RTC counts whole seconds, so small steps can remain, but the error should no longer
-add up. **Installed on 24 December; the sleep test is still open.**
+## First attempt, wrong: `arm,no-tick-in-suspend`
 
-**Pass criteria.** After at least 50 wakes, `CLOCK_BOOTTIME` agrees with the corrected
-wall clock within 2 s, and sleep, wake and alarms still work.
+The first theory blamed the ARM timer. A DTS change could not work: the A50 loads
+Samsung's DTB from the `dtb` partition and the boot image has none. A kernel switch with
+the same effect (branch `halium-a50-ut-rtc-sleep`, `02b94cb8`, run 51534711236,
+`771f90df…`) was installed on 24 December with the owner's OK. It boots and runs well but
+changed nothing: +1054 s in 49 h. The kernel log shows the RTC was already in use at
+resume. To be replaced; do not merge.
 
-## Test image (24 December: installed 08:46, boots; sleep test pending)
-
-CI run 51534711236, `boot-rtc-sleep.img` `771f90df…` (53825536 bytes). Compared with the
-running GCC kernel: same config, `Module.symvers`, load addresses and ramdisk files; the
-`samsung,exynos9610` check is present. Running kernel backed up as `boot-conv-gcc.img` in
-release `inputs-20261223`. In recovery, after `mount /data`:
+## Commands, in recovery after `mount /data`
 
 ```sh
 N=/data/user-data/phablet/a50-next K=/data/a50-kernel-test
-NEW=771f90dff7d27999d294093cdd56253ad548e3d46d0d914cdf6c3e5b0852e11c
-OLD=47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b
-sh $K/flash-boot-image.sh $N/boot-rtc-sleep.img $NEW $OLD 53825536
-# back:
-sh $K/flash-boot-image.sh $N/boot-conv-gcc.img $OLD $NEW 53825536
+# from the first attempt back to the GCC kernel:
+sh $K/flash-boot-image.sh $N/boot-conv-gcc.img 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b 771f90dff7d27999d294093cdd56253ad548e3d46d0d914cdf6c3e5b0852e11c 53825536
 ```
+
+`boot-conv-gcc.img` is also in release `inputs-20261223`.

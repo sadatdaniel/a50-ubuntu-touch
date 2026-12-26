@@ -219,15 +219,18 @@ our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
 - Unplugged with Wi-Fi, Waydroid and about ten apps open: 99% at 22:04, 91% at 05:29 and
   still 91% in the morning. That is about twice the 9% a day of 2 to 9 December; not
   the same conditions, cause not proven. Wi-Fi caused 8 of the 17 wakes still in the kernel log.
-- **New bug:** the clock gains about 0.6 s at every wake, which also shortens the
-  journal to about 2.5 h: [068](experiments/068-clock-jump-after-sleep.md).
+- **New bug:** the clock is about 0.6 s ahead after every wake, which also shortens the
+  journal to a few hours: [068](experiments/068-clock-jump-after-sleep.md).
 - Load average of 17 is harmless: 16 vendor kernel threads wait in state D, CPU 98% idle.
 - Both SIM slots are empty (the card was moved), so calls, SMS and data are untested on
   the GCC kernel.
 
-**Kernel on the phone since 24 December 08:46:** test image `boot-rtc-sleep.img` `771f90df…`
-(custom clock workaround, owner approved). It boots with zero failed units; the sleep
-test is open. Rollback commands: [068](experiments/068-clock-jump-after-sleep.md).
+**Kernel on the phone since 24 December 08:46:** `boot-rtc-sleep.img` `771f90df…`. It runs
+well (two days up, zero failed units) but does not fix the clock. The real cause is known
+and has an upstream fix, built on branch `halium-a50-ut-rtc-sync`, not installed yet.
+Details and rollback: [068](experiments/068-clock-jump-after-sleep.md).
+
+Battery 24 to 26 December, unplugged: 99% to about 78% in 48 h, 94% asleep, about 11% a day.
 
 ## Reading the kernel log
 
