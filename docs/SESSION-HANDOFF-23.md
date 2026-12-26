@@ -185,6 +185,16 @@ same day (`76ce736`); do not reinstate it without the owner's OK.
 open since 20 December. Do not send draft 9; wait for the merge, then take a newer
 official rootfs. Until then: close all apps before Restart or Power off.
 
+Its test build was simulated on the phone, not installed. The documented
+`ubports-qa install lomiri 387` cannot work (its CI lookup returns 404); the
+repository name does: `ubports-qa install 26.04-1.x_-_PR_lomiri_387`. That would
+change 16 packages: Lomiri (built from a slightly older base than ours), and also
+NetworkManager, repowerd, QtMir and others from the daily archive. It would replace our `waydroid` with
+the unpatched one and overwrite the overlay's `Dialogs.qml`. Not worth it while the clock
+and sleep test runs. If the merge takes long, install only the four Lomiri packages
+(`lomiri`, `lomiri-common`, `lomiri-greeter`, `lomiri-qt5-mir2`), put
+`Dialogs.qml` back, and report the result on the merge request (owner's OK for both).
+
 **Owner's decision, 23 December:** keep the overlay's `Dialogs.qml` (screenshot
 crash, draft 10) until UBports accepts that fix, then delete the file. Until then,
 compare it with upstream at every rootfs update: an old copy once lost "Restart to
