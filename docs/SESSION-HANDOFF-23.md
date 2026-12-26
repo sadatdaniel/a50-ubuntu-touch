@@ -200,6 +200,13 @@ crash, draft 10) until UBports accepts that fix, then delete the file. Until the
 compare it with upstream at every rootfs update: an old copy once lost "Restart to
 Recovery".
 
+## Beta zip for TWRP, 26 December
+
+One zip for every SM-A505F, installed like LineageOS and updated by installing a newer
+one. Installer, storage variants, tests and the phone test plan:
+[069](experiments/069-beta-zip.md). Not installed on a phone and not published. The owner
+does not want an automatic GitHub build for now.
+
 ## How OTA 4 was built
 
 Upstream moved Lomiri from Mir 1 to **Mir 2** (Lomiri 0.6.90, `qtmir-qt5-mir2`).
