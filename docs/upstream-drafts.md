@@ -116,6 +116,14 @@ and build evidence: github.com/sadatdaniel/android_kernel_samsung_exynos9610_min
 
 ## 9. lomiri: closeAllWindows() iterates a list that close() modifies (MR)
 
+**Do not submit: UBports has its own fix**,
+[lomiri!387](https://gitlab.com/ubports/development/core/lomiri/-/merge_requests/387)
+(20 December 2026, open, build passes, needs a rebase). It fixes the same loop and
+three more crashes on logout and shutdown, and says it "seems to also fix reboots
+that were cancelled and only restarted Lomiri". Seen again on the A50 on 26 December
+(Restart with Clock and Settings open, SIGSEGV). Test build for 26.04:
+`26.04-1.x_-_PR_lomiri_387`. Our text below is kept for reference.
+
 `TopLevelWindowModel::closeAllWindows()` loops over `m_windowModel` while
 `win.window->close()` can synchronously remove entries (still so on main,
 `bc4949e`, 23 Dec 2026). With several apps open, Restart from the power dialog crashed
@@ -133,6 +141,11 @@ forum: <https://forums.ubports.com/topic/4768/problem-with-shutdown-poweroff/2>,
 <https://forums.ubports.com/post/63938>.
 
 ## 10. lomiri: taking a screenshot from the power dialog aborts the session (MR)
+
+**Do not submit: already proposed** as
+[lomiri!361](https://gitlab.com/ubports/development/core/lomiri/-/merge_requests/361)
+(draft, open, 23 October 2026; delays the capture with a timer). The overlay copy of
+`Dialogs.qml` can go once a fix is in the official image.
 
 In `qml/Components/Dialogs.qml` the Screenshot button calls `powerDialog.hide()`
 inside its own `onClicked`, destroying QML content whose handler is still on the

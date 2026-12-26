@@ -180,6 +180,11 @@ workaround is to close all apps first. The docs send such fixes upstream, so thi
 goes there (draft 9). A QML workaround in the overlay was written and reverted the
 same day (`76ce736`); do not reinstate it without the owner's OK.
 
+**26 December:** seen again (Restart, two apps open). UBports now has its own fix:
+[lomiri!387](https://gitlab.com/ubports/development/core/lomiri/-/merge_requests/387),
+open since 20 December. Do not send draft 9; wait for the merge, then take a newer
+official rootfs. Until then: close all apps before Restart or Power off.
+
 **Owner's decision, 23 December:** keep the overlay's `Dialogs.qml` (screenshot
 crash, draft 10) until UBports accepts that fix, then delete the file. Until then,
 compare it with upstream at every rootfs update: an old copy once lost "Restart to
