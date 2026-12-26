@@ -240,10 +240,11 @@ our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
 - Both SIM slots are empty (the card was moved), so calls, SMS and data are untested on
   the GCC kernel.
 
-**Kernel on the phone since 24 December 08:46:** `boot-rtc-sleep.img` `771f90df…`. It runs
-well (two days up, zero failed units) but does not fix the clock. The real cause is known
-and has an upstream fix, built on branch `halium-a50-ut-rtc-sync`, not installed yet.
-Details and rollback: [068](experiments/068-clock-jump-after-sleep.md).
+**Kernel on the phone since 26 December 14:11:** `boot-rtc-sync.img` `c8693ff4…`, branch
+`halium-a50-ut-rtc-sync`, with the upstream clock fix. The first check passes; a night of
+sleep still has to confirm it. Results, commands and the way back:
+[068](experiments/068-clock-jump-after-sleep.md). It replaced `boot-rtc-sleep.img`, which
+did not fix the clock.
 
 Battery 24 to 26 December, unplugged: 99% to about 78% in 48 h, 94% asleep, about 11% a day.
 

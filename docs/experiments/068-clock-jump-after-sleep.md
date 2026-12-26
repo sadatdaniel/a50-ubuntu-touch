@@ -33,6 +33,18 @@ Image `boot-rtc-sync.img` `c8693ff4…`
 least 50 wakes `CLOCK_BOOTTIME` agrees with the wall clock within 5 s; the journal keeps
 more than a day; sleep, wake and alarms still work.
 
+## Result so far: first check passes, sleep not tested yet
+
+`boot-rtc-sync.img` installed 26 December about 14:11 with the owner's OK; read back
+correctly, vendor, recovery and `dtb` unchanged. No failed units; touch, sound and Wi-Fi
+work. The RTC was 1.65 s ahead of the system clock before the time sync and
+**0.006 s behind it after the sync** (two readings, 15 s apart). The old kernels left it
+0.49 s ahead after each write. The phone then left USB, so a later 11-minute write was
+not seen.
+
+Baseline for the sleep test: `CLOCK_BOOTTIME` 27 s at 14:11:54 on the unsynced clock,
+so good to about 2 s. The old kernels gained about 21 s per hour, mostly asleep.
+
 ## First attempt, wrong: `arm,no-tick-in-suspend`
 
 The first theory blamed the ARM timer. A DTS change could not work: the A50 loads
