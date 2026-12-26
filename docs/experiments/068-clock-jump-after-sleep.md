@@ -24,6 +24,9 @@ Linux 4.15 fixed this in `0f295b0650c9` ("rtc: Allow rtc drivers to specify the 
 value for ntp"). It applies to our tree with small context changes. As that commit asks,
 the RTC driver then sets its own value: `set_offset_nsec = 0` for the S2MPU09.
 Kernel branch `halium-a50-ut-rtc-sync` (`468616f1`, `c0f34d8e`), CI run 51926270028.
+Image `boot-rtc-sync.img` `c8693ff4…`
+(53825536 bytes): same config, ramdisk files and load addresses as the GCC kernel; only
+`rtc_*` interfaces changed, and no loadable modules are in use.
 **Not tested on the phone yet.**
 
 **Pass criteria.** After an NTP sync the RTC is within 50 ms of the system clock; after at
@@ -43,6 +46,10 @@ resume. To be replaced; do not merge.
 
 ```sh
 N=/data/user-data/phablet/a50-next K=/data/a50-kernel-test
+# install the upstream fix over the first attempt:
+sh $K/flash-boot-image.sh $N/boot-rtc-sync.img c8693ff470f8ae984dfe298231864107a52530919e753033b8e2faaccff5f5e9 771f90dff7d27999d294093cdd56253ad548e3d46d0d914cdf6c3e5b0852e11c 53825536
+# from the upstream fix back to the GCC kernel:
+sh $K/flash-boot-image.sh $N/boot-conv-gcc.img 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b c8693ff470f8ae984dfe298231864107a52530919e753033b8e2faaccff5f5e9 53825536
 # from the first attempt back to the GCC kernel:
 sh $K/flash-boot-image.sh $N/boot-conv-gcc.img 47e5fe5a10b5b8d023a18edd0d44d3456a84e720df6d8f257285bf51fe2dc72b 771f90dff7d27999d294093cdd56253ad548e3d46d0d914cdf6c3e5b0852e11c 53825536
 ```
