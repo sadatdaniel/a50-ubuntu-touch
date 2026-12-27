@@ -8,6 +8,26 @@ plus our device tarball**, with the kernel built by the standard `build.sh`
 (`gsi-port-ci.yml`). Therefore every A50 fix must be upstream or in the device
 tarball. The locked package cohort is a bridge, not a release mechanism.
 
+## On hold: UBports' AI policy (checked 27 December 2026)
+
+Much of this port was made with an AI assistant, and the commits say so. UBports has no
+adopted AI policy yet, but the direction is restrictive:
+
+- A trustee wrote on 6 November that the board is
+  [drafting a policy to prohibit AI use](https://forums.ubports.com/post/99889), and expects
+  porting to be affected. On 26 December, about an AI-assisted Android 12 port for the Redmi
+  Note 9 family: [not possible as the default for now](https://forums.ubports.com/post/101527),
+  to be looked at again after the vote.
+- Merge requests made with AI [wait until there is consensus](https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools/-/merge_requests/91)
+  or are [asked to be redone by hand](https://gitlab.com/ubports/development/core/lomiri/-/merge_requests/374).
+  A maintainer merged [one trivial fix by hand](https://gitlab.com/ubports/development/core/hybris-support/ofono-binder-plugin-ext-qti/-/merge_requests/30).
+- The forum [deletes AI-written analysis](https://forums.ubports.com/topic/12128/forum-moderators-stance-on-ai-generated-posts)
+  and bans after one warning.
+
+So gate 6 and all UBports submissions wait for the vote. Never hide the AI use. Texts in
+`porting-team-message.md` and `upstream-drafts.md` are notes for the owner, not for pasting.
+The TWRP zip does not depend on this.
+
 ## Gates
 
 1. **Kernel builds and boots with the standard tools** (`build.sh`): **done,

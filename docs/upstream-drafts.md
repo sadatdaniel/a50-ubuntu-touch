@@ -2,7 +2,9 @@
 
 Each fix the A50 still carries as a package must reach upstream for the
 official community-port route ([official-port-plan](official-port-plan.md)).
-These are ready-to-post texts. Status column is updated when posted.
+These texts were written with AI. **Do not paste them into UBports trackers or the forum**
+while the [AI policy is open](official-port-plan.md#on-hold-ubports-ai-policy-checked-27-december-2026);
+they are notes for the owner. Status column is updated when posted.
 
 | # | Target | Status |
 |---|---|---|

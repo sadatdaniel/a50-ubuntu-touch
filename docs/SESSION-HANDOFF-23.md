@@ -11,6 +11,10 @@ rebuildable from GitHub. Gates: [official-port-plan](official-port-plan.md).
 Samsung vendor stays intact. Fingerprint is closed by the owner
 (23 December): not supported, no further work. `agent.md` and `first_contact.md` wait until the checklist is resolved.
 
+**27 December: the official route is on hold** until UBports votes on its AI policy, see
+[the plan](official-port-plan.md#on-hold-ubports-ai-policy-checked-27-december-2026). Until
+then: stability work and the TWRP zip.
+
 ## Phone, 23 December
 
 Unchanged since 20 October: system-partition layout, rootfs `266d1fb8`, GSI

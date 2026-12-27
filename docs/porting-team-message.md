@@ -4,6 +4,10 @@ Post it in the [Porting category of the UBports forum](https://forums.ubports.co
 or in the Telegram group `@ubports_porting` (both named in the porting guide). Only the
 owner posts it. Check the "tested" lines against the current state first.
 
+**Do not paste this (27 December 2026).** It was written with AI, and the UBports forum
+deletes such posts. Use it only as a fact sheet; see
+[the AI policy note](official-port-plan.md#on-hold-ubports-ai-policy-checked-27-december-2026).
+
 ---
 
 **Title:** [Port] Samsung Galaxy A50 (SM-A505F), 26.04, Halium 11 GSI: boots with the standard tools, looking for the next steps
