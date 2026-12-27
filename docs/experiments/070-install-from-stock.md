@@ -101,6 +101,10 @@ camera, sound by ear, video, Waydroid, sleep. Not covered by it: Samsung's `dtbo
 - Ubuntu Touch's `zram-touch.service` cannot do it: it requires `android-lxc-config.service`, but the unit is called
   `lxc-android-config.service`, so it never starts. Upstream typo, draft 14 in [upstream-drafts](../upstream-drafts.md).
 - Checked off the phone: the script and the mount hook run on Samsung's real CWA2 files; only the intended lines differ.
+- **Built 27 December, not on a phone yet, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta4.zip`,
+  1298901235 bytes, `c3b4fdaadc10f8f8900eae4a1a76035f9f053f3cc4a8c2514b120f6ad1d2c3b1`; system image `c6e994b9…`,
+  `build_number` 8, from `de9b3d4`, otherwise the same inputs as beta 3. `dpkg --audit` and `ldd -r` on Lomiri clean; full
+  install with TWRP's own tools on test partitions passed.
 
 ## Next
 

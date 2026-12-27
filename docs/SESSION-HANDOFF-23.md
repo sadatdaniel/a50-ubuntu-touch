@@ -21,7 +21,7 @@ UBports recovery (`b2c75255…`) back first. Two hours of use passed; the clean 
 [069](experiments/069-beta-zip.md). **Before publishing:** the test phone's `vendor`, `dtb` and `vbmeta` are not Samsung's originals, so installing from stock is unproven:
 [070](experiments/070-install-from-stock.md). **Beta 3** (own `dtb`, two Knox services off, refuses other
 ROMs' vendor) is on the phone since 27 December 22:21, together with Samsung's original `vendor`: it starts and runs, but
-has no zram swap, which came from Mint's `vendor` files. Beta 4 must bring it. Results and way back in 070. Do not use the official daily of 26 December: Lomiri
+has no zram swap, which came from Mint's `vendor` files. Beta 4 brings it (built, not installed yet). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
 
 ## Phone, 23 December
