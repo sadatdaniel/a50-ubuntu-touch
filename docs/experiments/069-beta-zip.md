@@ -43,8 +43,12 @@ crash, no failed unit, no kernel error, RTC 0.01 s from the system clock.
 9.6 kHz: `qtubuntu-camera` records AAC at a fixed 48 kbit/s
 ([source](https://gitlab.com/ubports/development/core/hybris-support/qtubuntu-camera/-/blob/main/src/aalmediarecordercontrol.cpp),
 marked FIXME), from a mono microphone stream. That is upstream code for all devices, not an A50 file.
-The video of 23 December has the same limit. Not known yet: whether this is all the owner hears, or
-the microphone path adds something. Next: compare with a direct microphone recording of speech.
+The video of 23 December has the same limit. The owner
+reports that the Recorder app sounds fine, and its file reaches 20 kHz with a normal voice pitch
+(129 Hz), so the microphone and its driver are good. The voices in the video measure higher (about 420 Hz),
+but it may be another speaker or music; two videos of 23 December measure 182 and 213 Hz. The
+recorder code in the Halium patch reads 48 kHz mono, as the camera plugin sends it, so no rate fault is
+visible there. Next: the same words by the same person in both apps.
 
 Load average of 16 is not work: 16 kernel threads (13 of them `tz_worker` and `simpleinteractive`)
 wait in state D, the CPU is 93 % idle.
