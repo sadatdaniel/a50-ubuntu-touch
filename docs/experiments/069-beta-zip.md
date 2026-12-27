@@ -24,8 +24,11 @@ release `inputs-20261223`), which this phone ran as OTA 4. `build_number` 6, bui
 
 **Installed 27 December about 13:00** over beta 1 with TWRP, without formatting: dry run passed,
 100 s, both partitions read back equal. Lomiri runs, no failed system or user units, no service
-crash in the first minute, Wi-Fi, 12 apps, photos and videos still there. Still to be checked by the owner:
-unlock, touch, sound, camera, sleep, Waydroid. The clean-install test is open.
+crash in the first minute, Wi-Fi, 12 apps, photos and videos still there. After 33 minutes: no service
+crash, no failed unit, no kernel error, RTC 0.01 s from the system clock. The owner reports that
+all works; the log shows the unlock and the YouTube app. Not in the log yet, so still open on this
+build: camera, a Waydroid app, a calendar reminder, and sleep (the phone was on USB, 0 sleeps).
+The clean-install test is open.
 
 Way back: `/data/a50-ota-test/system-ota4.img` `9ce88344d550cd4b4bd9f411a945fa8def3bab90152556a08d2b189a2b5bd2db`,
 kernel unchanged. TWRP is on the recovery partition; the UBports recovery is `b2c75255…`.
