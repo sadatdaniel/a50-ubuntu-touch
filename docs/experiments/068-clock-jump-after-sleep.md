@@ -65,7 +65,7 @@ or more). Low priority: the visible time is right to under a second.
 ## First attempt, wrong: `arm,no-tick-in-suspend`
 
 The first theory blamed the ARM timer. A DTS change could not work: the A50 loads
-Samsung's DTB from the `dtb` partition and the boot image has none. A kernel switch with
+the DTB from the `dtb` partition (on this phone Mint's, see [070](070-install-from-stock.md)) and the boot image has none. A kernel switch with
 the same effect (branch `halium-a50-ut-rtc-sleep`, `02b94cb8`, run 51534711236,
 `771f90df…`) was installed on 24 December with the owner's OK. It boots and runs well but
 changed nothing: +1054 s in 49 h. The kernel log shows the RTC was already in use at

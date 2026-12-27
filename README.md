@@ -59,7 +59,14 @@ tried, and the US carrier variants may not permit an unlocked bootloader at all.
 
 ## Before you install
 
+> **Not proven from stock yet.** The only test phone came from another ROM and its `vendor`, `dtb` and
+> `vbmeta` partitions were changed. The steps below are the planned route, not a tested one:
+> [070](docs/experiments/070-install-from-stock.md).
+
 You will lose everything on the phone. Back it up first.
+
+**Coming from LineageOS or another ROM?** Install Samsung's Android 11 with Odin first, as above. Other ROMs can
+replace partitions this port needs and does not write.
 
 1. **Unlock the bootloader.**
    Settings, About phone, Software information, tap *Build number* seven times;
@@ -71,9 +78,10 @@ You will lose everything on the phone. Back it up first.
    unlock did not take and nothing below will work.
 
 2. **Install TWRP.**
-   Use the official `a50` build from
-   [twrp.me/samsung/samsunggalaxya50.html](https://twrp.me/samsung/samsunggalaxya50.html)
-   and flash `twrp-*-a50.img` as `AP` in Odin, with *Auto Reboot* **off**.
+   Flash the `.img.tar` as `AP` in Odin, with *Auto Reboot* **off**, **together with a vbmeta image that
+   has verification disabled**. Without it the phone does not start
+   ([TWRP's page for the A505F](https://twrp.me/samsung/samsunggalaxya505f.html)). Tested here:
+   TWRP 3.7.1_12-0 for `a50`, no longer offered there; the 3.7.0 build on that page is untested.
    Then boot straight into recovery - **Volume Up + Power** - the first time.
    Letting stock Android boot once restores the stock recovery, and you have to
    do it again.
