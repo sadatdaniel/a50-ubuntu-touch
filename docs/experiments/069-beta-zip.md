@@ -31,7 +31,7 @@ crash, no failed unit, no kernel error, RTC 0.01 s from the system clock.
 
 | Test | Result |
 |---|---|
-| Stability | no service crash, no failed unit, no kernel error, no clock change since 13:38 |
+| Stability | no service crash, no failed unit, no kernel error; no new journal file since 13:38, so the clock was not set back in 43 sleeps |
 | Photo | pass, saved as a complete 1.8 MB JPEG |
 | Video | no recording found, so not confirmed on this build (worked on OTA 4) |
 | Waydroid | pass, Android ready 31 s after opening, still running half an hour later |
