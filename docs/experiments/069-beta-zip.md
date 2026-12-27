@@ -45,10 +45,12 @@ data stayed, `e2fsck` clean.
 
 Not covered: memory use, speed, the real `getprop` value, TWRP's own mounts.
 
-## Phone test (owner present, OK needed; not before the 068 night is read)
+## Phone test (owner present, OK needed)
 
 1. Health check, then recovery. Copy the system partition to
-   `/data/a50-ota-test/system-ota4.img` and compare the hashes.
+   `/data/a50-ota-test/system-ota4.img` and compare the hashes. **On this phone the old
+   September image `/data/ubuntu.img` still exists (seen 27 December), so the installer would
+   refuse.** Rename it, do not delete it: `mv /data/ubuntu.img /data/ubuntu.old-layout.img`.
 2. Put TWRP back: `flash-recovery-image.sh recovery-twrp.img 8535a9d9… b2c75255… 60893184`.
 3. **Update test:** dry run of the installer first, then install the zip in TWRP without
    formatting. Check that apps, files, Wi-Fi and login are still there, then the usual

@@ -248,8 +248,10 @@ our frozen `/etc/systemd` copies, and an OTA cannot. Then, in recovery:
   the GCC kernel.
 
 **Kernel on the phone since 26 December 14:11:** `boot-rtc-sync.img` `c8693ff4…`, branch
-`halium-a50-ut-rtc-sync`, with the upstream clock fix. The first check passes; a night of
-sleep still has to confirm it. Results, commands and the way back:
+`halium-a50-ut-rtc-sync`, with the upstream clock fix. Night test read on
+27 December: drift down from about 21 s to 1 s per hour and the journal keeps days again, but
+the 5 s limit was missed (17.4 s in 17.8 h). Keep this kernel; the two commits are not merged
+into `halium-a50-ut-llvm` yet. Results, commands and the way back:
 [068](experiments/068-clock-jump-after-sleep.md). It replaced `boot-rtc-sleep.img`, which
 did not fix the clock.
 

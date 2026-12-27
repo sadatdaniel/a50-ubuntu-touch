@@ -33,17 +33,34 @@ Installed on 26 December; results below.
 least 50 wakes `CLOCK_BOOTTIME` agrees with the wall clock within 5 s; the journal keeps
 more than a day; sleep, wake and alarms still work.
 
-## Result so far: first check passes, sleep not tested yet
+## Result after a night (27 December): much better, 5 s limit missed
 
 `boot-rtc-sync.img` installed 26 December about 14:11 with the owner's OK; read back
-correctly, vendor, recovery and `dtb` unchanged. No failed units; touch, sound and Wi-Fi
-work. The RTC was 1.65 s ahead of the system clock before the time sync and
-**0.006 s behind it after the sync** (two readings, 15 s apart). The old kernels left it
-0.49 s ahead after each write. The phone then left USB, so a later 11-minute write was
-not seen.
+correctly, vendor, recovery and `dtb` unchanged. Read 27 December 07:59, after 17.8 h,
+743 sleeps, 95 % of the time asleep. No failed units, no crash files.
 
-Baseline for the sleep test: `CLOCK_BOOTTIME` 27 s at 14:11:54 on the unsynced clock,
-so good to about 2 s. The old kernels gained about 21 s per hour, mostly asleep.
+| Check | Old kernels | Now | Verdict |
+|---|---|---|---|
+| `CLOCK_BOOTTIME` against the wall clock | about +21 s per hour | +17.4 s in 17.8 h (1 s per hour) | **missed** (limit 5 s) |
+| Clock set back | at almost every wake | at least 18 times in 743 sleeps, 0.4 to 1.3 s | better |
+| New journal files | 100 in a few hours | 21 in 17.8 h, so about 3 days kept | pass |
+| RTC against system clock | +0.49 s after each write | -0.006 s after the first sync, -0.03 to -0.20 s this morning | first sync passes |
+| Sleep and wake | works | works | pass |
+| Alarm | | not tested on this kernel | open |
+
+**What is left is not the RTC.** Over 61 s it ran +23 ppm against the raw timer. The
+system clock is what moves: it ran +501 ppm, and 2 minutes later timesyncd's correction
+stood at -500 ppm, the opposite kernel limit. NTP replies over Wi-Fi with power saving
+took 130 to 310 ms with 80 to 130 ms of jitter, a likely reason for the swing (not proven).
+
+From the code: 4.14 rewrites the RTC only after 659 s of *awake* time, about every 4 h
+overnight, with whatever error the system clock has then. Resume copies that error back,
+which fits the steps coming in groups.
+
+**Possible next step, not built or tested:** Linux 5.11 `c9e6189fb031` ("ntp: Make the
+RTC synchronization more reliable") times the write with a wall-clock timer, so it would
+follow the first NTP sync after a sleep. `35b603f8a78b` does not apply (only jumps of 1 s
+or more). Low priority: the visible time is right to under a second.
 
 ## First attempt, wrong: `arm,no-tick-in-suspend`
 
