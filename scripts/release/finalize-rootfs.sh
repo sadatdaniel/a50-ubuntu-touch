@@ -11,6 +11,13 @@ BUNDLE=${2:?usage: $0 OFFLINE_ROOT PACKAGE_BUNDLE}
 # Native, versioned fixes; dependency/maintainer-script failures abort.
 bash "$HERE/install-validated-packages.sh" "$ROOT" "$BUNDLE"
 
+# UBports' daily of 26 December 2026 had a lomiri built against an older qtmir: the phone
+# booted to a login screen and no shell (069). Refuse a rootfs whose shell cannot load.
+links=$(chroot "$ROOT" ldd -r /usr/bin/lomiri 2>&1) || { echo "E: cannot check lomiri: $links" >&2; exit 1; }
+if grep -E 'undefined symbol|not found' <<< "$links" >&2; then
+    echo "E: lomiri cannot start in this rootfs; use another daily (--rootfs-url)" >&2; exit 1
+fi
+
 # Ubuntu 26.04 renamed libxml2's SONAME, which stops the preinstalled OpenStore
 # and Morph from starting at all. Co-install the old one. NO_COMPAT skips it.
 if [ -z "${NO_COMPAT:-}" ]; then
