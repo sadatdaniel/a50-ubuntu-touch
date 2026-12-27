@@ -25,9 +25,22 @@ release `inputs-20261223`), which this phone ran as OTA 4. `build_number` 6, bui
 **Installed 27 December about 13:00** over beta 1 with TWRP, without formatting: dry run passed,
 100 s, both partitions read back equal. Lomiri runs, no failed system or user units, no service
 crash in the first minute, Wi-Fi, 12 apps, photos and videos still there. After 33 minutes: no service
-crash, no failed unit, no kernel error, RTC 0.01 s from the system clock. The owner reports that
-all works; the log shows the unlock and the YouTube app. Not in the log yet, so still open on this
-build: camera, a Waydroid app, a calendar reminder, and sleep (the phone was on USB, 0 sleeps).
+crash, no failed unit, no kernel error, RTC 0.01 s from the system clock.
+
+**Owner's test, log read at 15:01 (1 h 56 min up):** the owner reports that all works. In the log:
+
+| Test | Result |
+|---|---|
+| Stability | no service crash, no failed unit, no kernel error, no clock change since 13:38 |
+| Photo | pass, saved as a complete 1.8 MB JPEG |
+| Video | no recording found, so not confirmed on this build (worked on OTA 4) |
+| Waydroid | pass, Android ready 31 s after opening, still running half an hour later |
+| Sleep | pass, 43 sleeps, about 24 min asleep, also with Waydroid running; 4 attempts refused (`EBUSY`), each harmless |
+| Alarm from sleep | pass: Timer app set for 14:59:48, phone woke at 14:59:48.1 after 2 min 15 s asleep and played the sound. No calendar event was added on this build |
+
+Load average of 16 is not work: 16 kernel threads (13 of them `tz_worker` and `simpleinteractive`)
+wait in state D, the CPU is 93 % idle.
+
 The clean-install test is open.
 
 Way back: `/data/a50-ota-test/system-ota4.img` `9ce88344d550cd4b4bd9f411a945fa8def3bab90152556a08d2b189a2b5bd2db`,

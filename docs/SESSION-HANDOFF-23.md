@@ -17,7 +17,7 @@ then: stability work and the TWRP zip.
 
 **On the phone since 27 December 13:00:** beta 2 of the TWRP zip (`build_number` 6, daily of
 23 December, kernel `c8693ff4…`) and **TWRP on the recovery partition**, so OTA updates need the
-UBports recovery (`b2c75255…`) back first. Tests and way back:
+UBports recovery (`b2c75255…`) back first. Two hours of use passed; video and the clean install are open. Tests and way back:
 [069](experiments/069-beta-zip.md). Do not use the official daily of 26 December: Lomiri
 does not start in it.
 
