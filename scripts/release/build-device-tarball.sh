@@ -10,6 +10,7 @@
 # boot image that is already boot-verified:
 #
 #   partitions/boot.img   <- the boot-tested image (from a50-halium)
+#   partitions/dtb.img    <- overlay/partitions/, rebuilt by build-dtb.sh
 #   system/...            <- overlay/system/, i.e. the port's userspace
 #   system/usr/lib/modules/...  <- kernel modules, if a module tree is given
 #
@@ -58,7 +59,7 @@ if [ -n "${RECOVERY:-}" ]; then
     cp "$RECOVERY" "$TMP/partitions/recovery.img"
 fi
 
-# The port's userspace. overlay/system mirrors the rootfs root, exactly as in
+# The port's userspace and dtb.img. overlay/system mirrors the rootfs root, exactly as in
 # the reference port (gitlab.com/uports/h10/oneplus-nord-n100).
 #
 # Taken from the committed tree, not the working tree, for two reasons. A
@@ -66,18 +67,18 @@ fi
 # Windows carries symlinks whose absolute targets git-for-windows rewrites
 # ("/run/..." becomes "/c/run/..."), which would ship a broken /etc/resolv.conf.
 # --dirty overrides this for local iteration.
-SRC="$HERE/overlay/system"
+SRC="$HERE/overlay"
 if [ -z "${DIRTY:-}" ] && git -C "$HERE" rev-parse --verify HEAD >/dev/null 2>&1; then
     EXPORT="$TMP/export"
     mkdir -p "$EXPORT"
     # git archive defaults to umask 0002, i.e. group-writable files.
-    git -C "$HERE" -c tar.umask=0022 archive --format=tar HEAD overlay/system | tar -x -C "$EXPORT"
-    SRC="$EXPORT/overlay/system"
+    git -C "$HERE" -c tar.umask=0022 archive --format=tar HEAD overlay | tar -x -C "$EXPORT"
+    SRC="$EXPORT/overlay"
     echo "I: overlay taken from commit $(git -C "$HERE" rev-parse --short HEAD)"
 else
     echo "I: overlay taken from the WORKING TREE - not reproducible"
 fi
-cp -a "$SRC/." "$TMP/system/"
+cp -a "$SRC/system" "$SRC/partitions" "$TMP/"
 
 # usrmerge: /lib is a symlink to /usr/lib on focal and later, so modules and
 # udev rules have to be installed under /usr/lib or they land in a directory

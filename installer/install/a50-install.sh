@@ -58,6 +58,7 @@ esac
        This phone's bootloader is '${bootloader:-unknown}'. Other A50 models are untested."
 
 BOOT_DEV=$(find_part boot)       || abort "no boot partition found - is this an A50?"
+DTB_DEV=$(find_part dtb)         || abort "no dtb partition found - is this an A50?"
 SYSTEM_DEV=$(find_part system)   || abort "no system partition found"
 VENDOR_DEV=$(find_part vendor)   || abort "no vendor partition found"
 DATA_DEV=$(find_part userdata)   || abort "no userdata partition found"
@@ -76,9 +77,9 @@ ui_print "userdata  $DATA_DEV ($((${data_sectors:-0} / 2097152)) GiB)"
 unzip -o "$ZIP" install/SHA256SUMS install/manifest.txt -d "$TMP" >/dev/null 2>&1
 [ -f "$TMP/install/SHA256SUMS" ] && [ -f "$TMP/install/manifest.txt" ] \
     || abort "this zip has no SHA256SUMS or manifest"
-BOOT_SHA=$(sum_of boot.img); ROOTFS_SHA=$(sum_of rootfs.img)
+BOOT_SHA=$(sum_of boot.img); DTB_SHA=$(sum_of dtb.img); ROOTFS_SHA=$(sum_of rootfs.img)
 rootfs_mib=$(manifest rootfs_mib)
-[ -n "$BOOT_SHA" ] && [ -n "$ROOTFS_SHA" ] && [ -n "$rootfs_mib" ] && [ -n "$(manifest rootfs_parts)" ] \
+[ -n "$BOOT_SHA" ] && [ -n "$DTB_SHA" ] && [ -n "$ROOTFS_SHA" ] && [ -n "$rootfs_mib" ] && [ -n "$(manifest rootfs_parts)" ] \
     || abort "the manifest of this zip is incomplete"
 ui_print " "
 ui_print "Build:"
@@ -99,6 +100,12 @@ vendor_build=$(prop ro.vendor.build.version.incremental "$vendor_dir/build.prop"
 [ "$vendor_release" = 11 ] || abort "this port needs Samsung's Android 11 firmware.
        The vendor partition reports Android '${vendor_release:-unknown}'.
        Install stock Android 11 with Odin first, then this zip."
+# Samsung's build number, not the fingerprint: other ROMs copy Samsung's fingerprint.
+case "$vendor_build" in
+    A505F*) ;;
+    *) abort "the vendor partition is not Samsung's ('${vendor_build:-unknown}').
+       Another ROM replaced it. Install stock Android 11 with Odin first, then this zip." ;;
+esac
 ui_print "vendor: Android 11, ${vendor_build:-unknown build}"
 [ "$vendor_build" = "$TESTED_VENDOR" ] || ui_print "  note: only $TESTED_VENDOR has been tested"
 
@@ -120,11 +127,14 @@ fi
 # --- 5. check the whole download before touching anything -------------------
 ui_print " "
 ui_print "Checking the download (about a minute)..."
-unzip -o "$ZIP" install/boot.img -d "$TMP" >/dev/null 2>&1 || abort "no install/boot.img in this zip"
-boot_bytes=$(stat -c%s "$TMP/install/boot.img")
-[ "$boot_bytes" -le "$BOOT_PARTITION_BYTES" ] || abort "boot.img is larger than the partition"
-[ "$(sha256sum < "$TMP/install/boot.img" | awk '{print $1}')" = "$BOOT_SHA" ] \
-    || abort "boot.img in the zip is damaged. Download it again."
+check_image() { # NAME DEVICE SHA256
+    unzip -o "$ZIP" "install/$1.img" -d "$TMP" >/dev/null 2>&1 || abort "no install/$1.img in this zip"
+    [ "$(stat -c%s "$TMP/install/$1.img")" -le $(($(sectors_of "$2") * 512)) ] || abort "$1.img is larger than the partition"
+    [ "$(sha256sum < "$TMP/install/$1.img" | awk '{print $1}')" = "$3" ] \
+        || abort "$1.img in the zip is damaged. Download it again."
+}
+check_image dtb "$DTB_DEV" "$DTB_SHA"
+check_image boot "$BOOT_DEV" "$BOOT_SHA"
 [ "$(system_image | sha256sum | awk '{print $1}')" = "$ROOTFS_SHA" ] \
     || abort "the system image in the zip is damaged. Download it again."
 ui_print "  download is complete and undamaged"
@@ -151,16 +161,21 @@ ui_print "  reading it back..."
        Do not reboot to system. Install this zip again."
 ui_print "  system verified"
 
-# --- 7. boot, last: until here the old kernel is still in place --------------
-ui_print " "
-ui_print "Writing the boot image..."
-cat "$TMP/install/boot.img" > "$BOOT_DEV"
-sync
-echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
-[ "$(dd if="$BOOT_DEV" bs=512 count=$((boot_bytes / 512)) 2>/dev/null | sha256sum | awk '{print $1}')" = "$BOOT_SHA" ] \
-    || abort "the boot partition does NOT match what was written.
+# --- 7. dtb, and boot last: until here the old kernel is still in place ------
+# The bootloader reads the kernel's device tree from its own partition.
+write_image() { # NAME DEVICE SHA256
+    ui_print " "
+    ui_print "Writing the $1 image..."
+    cat "$TMP/install/$1.img" > "$2"
+    sync
+    echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
+    [ "$(head -c "$(stat -c%s "$TMP/install/$1.img")" "$2" | sha256sum | awk '{print $1}')" = "$3" ] \
+        || abort "the $1 partition does NOT match what was written.
        Do not reboot to system. Install this zip again."
-ui_print "  boot verified"
+    ui_print "  $1 verified"
+}
+write_image dtb "$DTB_DEV" "$DTB_SHA"
+write_image boot "$BOOT_DEV" "$BOOT_SHA"
 
 # --- 8. debug image: ask usb-moded for developer mode -----------------------
 # /usr/libexec/force-adb, in the rootfs, honours /userdata/.force-ssh. The

@@ -13,7 +13,7 @@ if bash "$TMP/repo/scripts/release/build-rootfs-image.sh" --device-tarball "$TMP
     echo 'E: builder accepted missing package bundle' >&2; exit 1
 fi
 grep -q -- '--package-bundle DIR is required' "$TMP/missing.log"
-printf boot > "$TMP/out/boot.img"
+printf boot > "$TMP/out/boot.img"; printf dtb > "$TMP/out/dtb.img"
 truncate -s 1M "$TMP/out/rootfs.img"
 if bash "$TMP/repo/scripts/release/make-installer-zip.sh" --out "$TMP/out" > "$TMP/partial.log" 2>&1; then
     echo 'E: ZIP builder accepted unfinished image' >&2; exit 1
@@ -23,7 +23,7 @@ cp "$HERE/scripts/release/validated-packages.lock" "$TMP/out/validated-packages.
 printf 'UBUNTU_ROOTFS_URL=https://example.invalid/CaseSensitive\n' > "$TMP/out/rootfs-source.txt"
 printf 'GSI_BUILD=test-Candidate\nGSI_SHA256=actual-test-input\nGSI_ANDROID_ROOTFS_SHA256=actual-test-system\n' > "$TMP/out/gsi-source.txt"
 stamp() {
-    (cd "$TMP/out"; sha256sum rootfs.img boot.img validated-packages.txt rootfs-source.txt gsi-source.txt) > "$TMP/out/rootfs-inputs.sha256"
+    (cd "$TMP/out"; sha256sum rootfs.img boot.img dtb.img validated-packages.txt rootfs-source.txt gsi-source.txt) > "$TMP/out/rootfs-inputs.sha256"
 }
 stamp
 bash "$TMP/repo/scripts/release/make-installer-zip.sh" --out "$TMP/out" --version regression > "$TMP/zip.log" 2>&1 || { cat "$TMP/zip.log"; exit 1; }

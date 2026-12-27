@@ -47,8 +47,8 @@ part() { # NAME SIZE: (re)create a partition and point by-name at it
     ln -sfn "/dev/block/$(basename "$l")" "$R/dev/block/by-name/$1"
     eval "$1_loop=$l"
 }
-vendor() { # ANDROID_RELEASE
-    mkdir -p "$W/v"; printf 'ro.vendor.build.version.release=%s\nro.vendor.build.version.incremental=A505FDDS9CWA2\n' "$1" > "$W/v/build.prop"
+vendor() { # ANDROID_RELEASE [BUILD]
+    mkdir -p "$W/v"; printf 'ro.vendor.build.version.release=%s\nro.vendor.build.version.incremental=%s\n' "$1" "${2:-A505FDDS9CWA2}" > "$W/v/build.prop"
     part vendor 8M; mkfs.ext4 -qF -d "$W/v" "$vendor_loop"
 }
 run() { # LABEL EXPECT(ok|text of the refusal)
@@ -61,10 +61,11 @@ run() { # LABEL EXPECT(ok|text of the refusal)
     echo "ok   $1"
 }
 hash_of() { head -c "$2" "$1" | sha256sum | cut -d' ' -f1; }
-untouched() { sync; [ "$(hash_of "$boot_loop" 57671680)$(hash_of "$system_loop" 1048576)" = "$BEFORE" ] || { echo "FAIL $1: something was written"; exit 1; }; }
+state() { hash_of "$boot_loop" 57671680; hash_of "$dtb_loop" 8388608; hash_of "$system_loop" 1048576; }
+untouched() { sync; [ "$(state)" = "$BEFORE" ] || { echo "FAIL $1: something was written"; exit 1; }; }
 
 echo A505FDDS9CVJ1 > "$R/bootloader"
-part boot 57671680; vendor 11
+part boot 57671680; part dtb 8388608; vendor 11
 part userdata 256M; mkfs.ext4 -qF "$userdata_loop"; mount "$userdata_loop" "$R/data"
 echo keep > "$R/data/user-file"
 
@@ -76,9 +77,10 @@ else
     mkdir -p "$W/out"; head -c 53825536 /dev/urandom > "$W/out/boot.img"
     # Mostly random, so it does not compress below one 128 MiB part.
     head -c 135M /dev/urandom > "$W/out/rootfs.img"; truncate -s 160M "$W/out/rootfs.img"
+    cp "$HERE/overlay/partitions/dtb.img" "$W/out/"
     cp "$HERE/scripts/release/validated-packages.lock" "$W/out/validated-packages.txt"
     echo UBUNTU_ROOTFS_URL=test > "$W/out/rootfs-source.txt"; echo GSI_BUILD=test > "$W/out/gsi-source.txt"
-    (cd "$W/out" && sha256sum rootfs.img boot.img > rootfs-inputs.sha256)
+    (cd "$W/out" && sha256sum rootfs.img boot.img dtb.img > rootfs-inputs.sha256)
     bash "$HERE/scripts/release/make-installer-zip.sh" --out "$W/out" --version test > /dev/null
     mv "$W"/out/*.zip "$R/zip/test.zip"
     part system 5557452800
@@ -89,6 +91,7 @@ want() { awk -v n="$1" '$2 == n {print $1}' "$R/zip/install/SHA256SUMS"; }
 installed() { # LABEL
     sync
     [ "$(hash_of "$boot_loop" 53825536)" = "$(want boot.img)" ] || { echo "FAIL $1: boot differs"; exit 1; }
+    [ "$(hash_of "$dtb_loop" 8388608)" = "$(want dtb.img)" ] || { echo "FAIL $1: dtb differs"; exit 1; }
     [ "$(cat "$R/data/user-file")" = keep ] || { echo "FAIL $1: user data changed"; exit 1; }
 }
 
@@ -100,18 +103,19 @@ if [ -n "$REAL" ]; then
     exit 0
 fi
 IMG=167772160
-BEFORE=$(hash_of "$boot_loop" 57671680)$(hash_of "$system_loop" 1048576)
+BEFORE=$(state)
 DRY=1 run 'dry run writes nothing' ok; untouched dry
 for m in A505FNXXS9CVJ1 A505GUBS9CVJ1 ''; do echo "$m" > "$R/bootloader"; run "refuses model '$m'" 'only for the SM-A505F'; untouched model; done
 echo A505FDDS9CVJ1 > "$R/bootloader"
-vendor 10; run 'refuses Android 10 vendor' "needs Samsung's Android 11"; untouched vendor; vendor 11
+vendor 10; run 'refuses Android 10 vendor' "needs Samsung's Android 11"; untouched vendor
+vendor 11 eng.build.20250319; run "refuses another ROM's vendor" "not Samsung's"; untouched vendor; vendor 11
 mkdir -p "$R/data/system/users"; run 'refuses Android data' 'still holds an Android'; untouched data; rm -r "$R/data/system"
 touch "$R/data/ubuntu.img"; run 'refuses the September layout' 'September test build'; untouched old; rm "$R/data/ubuntu.img"
 cp "$R/zip/test.zip" "$W/good.zip"
 printf X | dd of="$R/zip/test.zip" bs=1 seek=100000000 conv=notrunc status=none
 run 'refuses a damaged download' 'damaged'; untouched damaged; cp "$W/good.zip" "$R/zip/test.zip"
 umount "$R/data"; run 'refuses an unmounted /data' '/data is not mounted'; untouched nodata; mount "$userdata_loop" "$R/data"
-part system 104857600; BEFORE=$(hash_of "$boot_loop" 57671680)$(hash_of "$system_loop" 1048576)
+part system 104857600; BEFORE=$(state)
 run 'refuses a system partition that is too small' 'too small'; untouched small
 for size in 5557452800 5976883200; do
     part system "$size"; run "installs on a $size byte system partition" ok; installed "$size"

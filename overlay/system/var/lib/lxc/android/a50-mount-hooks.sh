@@ -52,6 +52,12 @@ if [ -f "$A50_STATIC/rc.empty" ]; then
         "${LXC_ROOTFS_MOUNT}/vendor/etc/init/emservice.rc"
     mount --bind "$A50_STATIC/rc.empty" \
         "${LXC_ROOTFS_MOUNT}/vendor/etc/init/cass.rc"
+    # Samsung's Knox daemons vaultkeeperd and proca. The UBports Galaxy Z Fold3
+    # port replaces the same two files. docs/experiments/070-install-from-stock.md
+    mount --bind "$A50_STATIC/rc.empty" \
+        "${LXC_ROOTFS_MOUNT}/vendor/etc/init/vaultkeeper_common.rc"
+    mount --bind "$A50_STATIC/rc.empty" \
+        "${LXC_ROOTFS_MOUNT}/vendor/etc/init/pa_daemon_teegris.rc"
 fi
 
 # The Halium GSI's init.disabled.rc points BOTH vendor.audio-hal and

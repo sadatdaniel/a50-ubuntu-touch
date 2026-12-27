@@ -253,7 +253,7 @@ trap - EXIT
 cp "$HERE/scripts/release/validated-packages.lock" "$OUT/validated-packages.txt"
 (
     cd "$OUT"
-    sha256sum rootfs.img boot.img validated-packages.txt rootfs-source.txt gsi-source.txt
+    sha256sum rootfs.img boot.img dtb.img validated-packages.txt rootfs-source.txt gsi-source.txt
 ) > "$OUT/rootfs-inputs.sha256.tmp"
 mv "$OUT/rootfs-inputs.sha256.tmp" "$OUT/rootfs-inputs.sha256"
 

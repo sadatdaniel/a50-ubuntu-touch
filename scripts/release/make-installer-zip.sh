@@ -7,7 +7,7 @@
 # only way in is Odin (which takes signed Samsung tarballs, not raw images) or
 # a custom recovery. TWRP exists and is well tested for the A50, so the
 # flashable zip is this port's equivalent of the fastboot sequence, and it
-# writes exactly what fastboot would: the boot and system partitions.
+# writes exactly what fastboot would: the boot, dtb and system partitions.
 #
 #   ./scripts/release/make-installer-zip.sh --out DIR --version 2026-09-06
 set -euo pipefail
@@ -43,7 +43,7 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/install"
 cp -a "$HERE/installer/META-INF" "$STAGE/"
 cp -a "$HERE/installer/install/a50-install.sh" "$STAGE/install/"
-cp "$BOOT" "$STAGE/install/boot.img"
+cp "$BOOT" "$OUT/dtb.img" "$STAGE/install/"
 
 echo "I: compressing the rootfs (this is the slow part)"
 # pigz when it is available - the stream is ordinary gzip either way, and the
@@ -79,7 +79,7 @@ rootfs_bytes=$(stat -c%s "$ROOTFS")
 # Hashes of the UNCOMPRESSED artifacts: what the installer verifies is what
 # ends up on the partition, not what sat in the zip.
 {
-    ( cd "$OUT" && sha256sum boot.img rootfs.img )
+    ( cd "$OUT" && sha256sum boot.img dtb.img rootfs.img )
     # The Halium GSI is an INPUT, not something the installer writes, so it is
     # commented out - `sha256sum -c` skips lines beginning with #, and the
     # installer's own lookup matches on exact filenames. It is recorded here
@@ -106,7 +106,7 @@ rm -f "$OUT/$ZIPNAME"
 (
   cd "$STAGE"
   zip -q -r -9 "$OUT/$ZIPNAME" META-INF install/a50-install.sh \
-                               install/manifest.txt install/SHA256SUMS install/validated-packages.lock install/boot.img
+                               install/manifest.txt install/SHA256SUMS install/validated-packages.lock install/boot.img install/dtb.img
   zip -q -0    "$OUT/$ZIPNAME" install/rootfs.img.gz.*
 )
 rm -rf "$STAGE"
