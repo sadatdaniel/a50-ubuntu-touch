@@ -33,22 +33,34 @@ crash, no failed unit, no kernel error, RTC 0.01 s from the system clock.
 |---|---|
 | Stability | no service crash, no failed unit, no kernel error; no new journal file since 13:38, so the clock was not set back in 43 sleeps |
 | Photo | pass, saved as a complete 1.8 MB JPEG |
-| Video | pass at 17:06: 10.4 s, 2336x1080, plays in Gallery. The owner says the sound is not normal, see below |
+| Video | pass at 17:06: 10.4 s, 2336x1080, plays in Gallery. Sound is dull, see below |
 | Waydroid | pass, Android ready 31 s after opening, still running half an hour later |
 | Sleep | pass, 43 sleeps, about 24 min asleep, also with Waydroid running; 4 attempts refused (`EBUSY`), each harmless |
 | Alarm from sleep | pass: Timer app set for 14:59:48, phone woke at 14:59:48.1 after 2 min 15 s asleep and played the sound. No calendar event was added on this build |
 
-**Sound in videos (open).** Measured: 10.41 s of sound for 10.37 s of picture, no dropouts, peak
+**Sound in videos (known issue, upstream).** Measured: 10.41 s of sound for 10.37 s of picture, no dropouts, peak
 -13 dBFS, microphone path 48181 samples/s for a nominal 48000, so speed is right. Nothing above
 9.6 kHz: `qtubuntu-camera` records AAC at a fixed 48 kbit/s
 ([source](https://gitlab.com/ubports/development/core/hybris-support/qtubuntu-camera/-/blob/main/src/aalmediarecordercontrol.cpp),
 marked FIXME), from a mono microphone stream. That is upstream code for all devices, not an A50 file.
 The video of 23 December has the same limit. The owner
 reports that the Recorder app sounds fine, and its file reaches 20 kHz with a normal voice pitch
-(129 Hz), so the microphone and its driver are good. The voices in the video measure higher (about 420 Hz),
-but it may be another speaker or music; two videos of 23 December measure 182 and 213 Hz. The
-recorder code in the Halium patch reads 48 kHz mono, as the camera plugin sends it, so no rate fault is
-visible there. Next: the same words by the same person in both apps.
+(129 Hz), so the microphone and its driver are good.
+
+Same words by the same person in both apps, 17:17:
+
+| | Camera | Recorder |
+|---|---|---|
+| Median pitch | 150 Hz | 154 Hz |
+| Ten counted words, holes in speech | 10, none | 10, none |
+| Speech level | -23 dBFS | -27 dBFS |
+| Background in pauses | -55 dBFS | -65 dBFS |
+| Upper limit | 9.6 kHz | about 20 kHz |
+
+So the camera records the voice correctly: no speed, pitch or dropout fault (the 420 Hz of the first
+video was another sound). What remains is the low upstream bitrate and more background noise, about 6 dB
+after allowing for level; one pair of recordings does not show whether that is the room or the camera.
+Known issue, not a blocker for the zip. The fix belongs in `qtubuntu-camera`.
 
 Load average of 16 is not work: 16 kernel threads (13 of them `tz_worker` and `simpleinteractive`)
 wait in state D, the CPU is 93 % idle.
