@@ -33,10 +33,18 @@ crash, no failed unit, no kernel error, RTC 0.01 s from the system clock.
 |---|---|
 | Stability | no service crash, no failed unit, no kernel error; no new journal file since 13:38, so the clock was not set back in 43 sleeps |
 | Photo | pass, saved as a complete 1.8 MB JPEG |
-| Video | no recording found, so not confirmed on this build (worked on OTA 4) |
+| Video | pass at 17:06: 10.4 s, 2336x1080, plays in Gallery. The owner says the sound is not normal, see below |
 | Waydroid | pass, Android ready 31 s after opening, still running half an hour later |
 | Sleep | pass, 43 sleeps, about 24 min asleep, also with Waydroid running; 4 attempts refused (`EBUSY`), each harmless |
 | Alarm from sleep | pass: Timer app set for 14:59:48, phone woke at 14:59:48.1 after 2 min 15 s asleep and played the sound. No calendar event was added on this build |
+
+**Sound in videos (open).** Measured: 10.41 s of sound for 10.37 s of picture, no dropouts, peak
+-13 dBFS, microphone path 48181 samples/s for a nominal 48000, so speed is right. Nothing above
+9.6 kHz: `qtubuntu-camera` records AAC at a fixed 48 kbit/s
+([source](https://gitlab.com/ubports/development/core/hybris-support/qtubuntu-camera/-/blob/main/src/aalmediarecordercontrol.cpp),
+marked FIXME), from a mono microphone stream. That is upstream code for all devices, not an A50 file.
+The video of 23 December has the same limit. Not known yet: whether this is all the owner hears, or
+the microphone path adds something. Next: compare with a direct microphone recording of speech.
 
 Load average of 16 is not work: 16 kernel threads (13 of them `tz_worker` and `simpleinteractive`)
 wait in state D, the CPU is 93 % idle.
