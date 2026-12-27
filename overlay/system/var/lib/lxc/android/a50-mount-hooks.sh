@@ -31,6 +31,12 @@ if [ -f "$A50_HOOKS/init.exynos9610.rc.nowatchdog" ]; then
         "${LXC_ROOTFS_MOUNT}/vendor/etc/init/init.exynos9610.rc"
 fi
 
+# The vendor's fstab plus a zram0 line, for the swapon_all in the file above.
+if [ -f "$A50_HOOKS/fstab.exynos9610.zram" ]; then
+    mount --bind "$A50_HOOKS/fstab.exynos9610.zram" \
+        "${LXC_ROOTFS_MOUNT}/vendor/etc/fstab.exynos9610"
+fi
+
 # f_conn_gadget.c calls misc_register() on a STATIC miscdevice with no
 # already-registered guard.  usb_moded (host) and vendor_init (container) both
 # drive USB gadget configfs, so the function is instantiated twice;

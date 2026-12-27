@@ -91,9 +91,20 @@ The phone now has beta 3 and Samsung's `vendor`. Way back: `before-beta3/{vendor
 `a50-next` folder (`vendor` `48f5e9bf…`, also on the owner's PC), then beta 2. Not tested yet with this `vendor`:
 camera, sound by ear, video, Waydroid, sleep. Not covered by it: Samsung's `dtbo`/`vbmeta` state after Odin, a fresh `/data`.
 
+## Beta 4: swap without Mint's `vendor`
+
+- Android 11's own way (`fs_mgr_swapon_all` in AOSP): a `zram0` line in the fstab and `swapon_all` in an init file.
+  The Fold3 port ships such an fstab. `a50-container-prepare.sh` adds both to copies of Samsung's
+  `fstab.exynos9610` and `init.exynos9610.rc`, which the mount hook puts over the originals. Same size as before
+  (2952790016 bytes) and same trigger (`sys.boot_completed`). Mint's 512 MiB file for moving idle pages to flash is left
+  out: only Android's system server uses it, and Ubuntu Touch does not run that.
+- Ubuntu Touch's `zram-touch.service` cannot do it: it requires `android-lxc-config.service`, but the unit is called
+  `lxc-android-config.service`, so it never starts. Upstream typo, draft 14 in [upstream-drafts](../upstream-drafts.md).
+- Checked off the phone: the script and the mount hook run on Samsung's real CWA2 files; only the intended lines differ.
+
 ## Next
 
-0. Beta 4: zram swap that does not depend on the `vendor`, as the Fold3 port does.
+0. Beta 4 on the phone with Samsung's `vendor`: `swapon --show` must list `zram0`.
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
 2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
    This erases the phone and replaces the test phone's changed partitions.

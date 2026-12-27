@@ -24,14 +24,27 @@ log() { echo "a50-container-prepare: $*"; }
 [ -d "$BASE" ] || { log "no $BASE - lxc-android-config not installed?"; exit 1; }
 mkdir -p "$D"
 
-# --- 1. watchdogd, which freezes every misc device on the system ------------
+# --- 1. watchdogd, which freezes every misc device on the system; and swap --
+# Samsung's init file sets up zram with sswap, which only exists in One UI. Add
+# Android's own way: swapon_all here, a zram0 line in the fstab below (070).
 src="$V/etc/init/init.exynos9610.rc"
 if [ -r "$src" ] && [ ! -s "$D/init.exynos9610.rc.nowatchdog" -o "$src" -nt "$D/init.exynos9610.rc.nowatchdog" ]; then
     sed -e 's|^\( *\)start watchdogd|\1# start watchdogd  # a50: hangs misc_mtx|' \
         -e 's|^service watchdogd /system/bin/watchdogd|service watchdogd /system/bin/watchdogd_DISABLED|' \
         "$src" > "$D/init.exynos9610.rc.nowatchdog.tmp"
+    printf '\non property:sys.boot_completed=1\n    swapon_all /vendor/etc/fstab.exynos9610\n' \
+        >> "$D/init.exynos9610.rc.nowatchdog.tmp"
     mv "$D/init.exynos9610.rc.nowatchdog.tmp" "$D/init.exynos9610.rc.nowatchdog"
     log "generated init.exynos9610.rc.nowatchdog"
+fi
+
+src="$V/etc/fstab.exynos9610"
+if [ -r "$src" ] && [ ! -s "$D/fstab.exynos9610.zram" -o "$src" -nt "$D/fstab.exynos9610.zram" ]; then
+    cp "$src" "$D/fstab.exynos9610.zram.tmp"
+    printf '\n/dev/block/zram0 none swap defaults zramsize=2952790016,max_comp_streams=8\n' \
+        >> "$D/fstab.exynos9610.zram.tmp"
+    mv "$D/fstab.exynos9610.zram.tmp" "$D/fstab.exynos9610.zram"
+    log "generated fstab.exynos9610.zram"
 fi
 
 # --- 2. the GSI's disabled audio HALs --------------------------------------

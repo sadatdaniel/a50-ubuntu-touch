@@ -60,7 +60,7 @@ refuses such paths, broken `.wants` links and group-writable files.
 | `usr/local/bin/a50-waydroid-fix-desktop.sh` | Waydroid rewrites its `.desktop` entries on **every session start**, so this sweeps until three clean passes. |
 | `usr/lib/tmpfiles.d/a50-waydroid-nocamera.conf` | Waydroid's camera provider crash-loops every 5 s. An empty `.rc` in Waydroid's own overlay removes it on every Android boot; this replaced a one-shot stop helper that missed later sessions. [061](../docs/experiments/061-waydroid-camera-overlay.md) |
 | `usr/local/bin/a50-container-prepare.sh` + `a50-container-prepare.service` | Generates the container overrides that are derived from vendor and GSI files, and wires the mount hooks in. Runs before the container starts. |
-| `var/lib/lxc/android/a50-mount-hooks.sh` | The bind mounts themselves: watchdogd, the USB gadget rc, emservice/cass, vaultkeeper/proca, the GSI's disabled audio HALs, the 64-bit audio wrapper, and `mixer_paths.xml`. |
+| `var/lib/lxc/android/a50-mount-hooks.sh` | The bind mounts themselves: watchdogd, the USB gadget rc, emservice/cass, vaultkeeper/proca, the fstab with zram swap, the GSI's disabled audio HALs, the 64-bit audio wrapper, and `mixer_paths.xml`. |
 | `var/lib/lxc/android/usb.rc.empty`, `rc.empty` | The empty rc files those binds point at. |
 | `usr/libexec/lxc-android-config/device-hacks` + `a50-device-setup.sh` | Per boot, after the container: unmask `sensorfwd`, patch `touch.pa`, fix `/dev/gnss_ipc` on an already-created node, enable the Waydroid session unit. |
 | `usr/local/bin/a50-dmesg-snap.sh` | Boot logs are otherwise evicted before you can read them. |

@@ -21,6 +21,7 @@ they are notes for the owner. Status column is updated when posted.
 | 11 | lxc-android-config: apparmor.service fails without `build_number` | draft (issue/MR) |
 | 12 | mateosalta/cuddly-bassoon (YouTube app): far too large on Mir 2 | posted: mateosalta/cuddly-bassoon issue 61 |
 | 13 | adaptation build tools: recovery DTBO dropped for boot header version 1 | draft (MR) |
+| 14 | lxc-android-config: `zram-touch.service` never starts | draft (issue/MR) |
 
 ---
 
@@ -188,3 +189,9 @@ for the block and leaves it out without a warning. Checked with AOSP's current
 `--header_version 1` in the recovery section when the device uses version 1.
 Affects devices launched with Android 9, such as the Galaxy A50. Seen at `7dd99e0d`;
 unchanged on `main` (`585716f6`).
+
+## 14. lxc-android-config: zram-touch.service requires a unit that does not exist
+
+`zram-touch.service` has `Requisite=android-lxc-config.service` and the same name in `After=`; the unit is
+`lxc-android-config.service`. So it stays inactive on every start, and a device whose Android side only sets the zram size
+gets no swap. Suggested fix: correct the name in both lines. Seen on the 26.04 daily of 23 December 2026, Galaxy A50.
