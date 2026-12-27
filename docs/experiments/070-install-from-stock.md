@@ -22,7 +22,8 @@ What each means for a stock phone:
 - **Encryption entry: no problem expected.** Halium's `mount_all` patch
   ([0002](https://github.com/Halium/hybris-patches/blob/halium-11.0/system/core/0002-halium-init-modify-mount_all-to-skip-mounts-and-trig.patch))
   skips the mounts and always reports "not encrypted". `/data` still has to be formatted.
-- **zram fstab: no problem expected.** Ubuntu Touch has its own `zram-swap`.
+- **zram fstab: a stock phone has no swap, see the phone test below.** Ubuntu Touch's `zram-touch` only
+  switches on a zram that the container has already sized.
 - **`vaultkeeper`, `proca`: unknown,** so beta 3 stops them. `cass` and `emservice`, two services of the same kind, did hang the container.
 - **`dtb`: unknown,** so beta 3 brings its own. Our Mint-based kernel has never started with Samsung's DTB.
 - **`dtbo`: no change needed.** The test phone has Samsung's signed one (`A505FDDS9CVJ1`).
@@ -63,16 +64,36 @@ recovery (now also: refuses another ROM's vendor, writes and reads back `dtb`), 
 Not checked: an OTA that writes `dtb` (needs a recovery built with the new fstab), `wsm` (stays in the vendor manifest;
 it only starts when an app asks for it).
 
-**Built 27 December, not on a phone yet, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta3.zip`,
+**Built 27 December, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta3.zip`,
 1298936349 bytes, `906a05c114b7df2b3aefaf5ba29f0a5d034d43aba4d47ea44627a68bf3ebca73`; system image `4031e1d2…`,
 `build_number` 7, from `b567078`. Same Ubuntu inputs and kernel as beta 2 ([069](069-beta-zip.md)). `dpkg --audit` and
 `ldd -r` on Lomiri clean; the whole zip installed with TWRP's own tools on test partitions, all three images read back
 equal, `e2fsck` clean. CI run 52163534771 puts `dtb.img` in the device tarball too.
 
+## Beta 3 on the phone, 27 December, owner present
+
+| Step | Result |
+|---|---|
+| Install over beta 2 with TWRP, no formatting | pass; `system`, `dtb`, `boot` read back equal; `dtb` was already the same file |
+| Start with the old `vendor` | pass, back after 29 s, no failed unit; the owner reports that all works |
+| Samsung's original CWA2 `vendor` written (`0916aeff…`, unpacked from the owner's stock image) | read back equal |
+| Start with it | pass, back after 31 s, no failed unit, no service or kernel crash in the first 5 minutes, Wi-Fi and sound outputs present, `vaultkeeper` and `proca` not running |
+| Swap | **missing**, about 2.2 GB of memory free without load |
+
+**Cause of the missing swap:** the test phone's zram came from Mint's `vendor` files (`fstab.zram`, 2.75 GiB, and
+`swapon_all` in `init.exynos9610.rc`). Samsung's own file starts `/system/bin/sswap`, which only exists in Samsung's
+Android. The Galaxy Z Fold3 port ships an fstab with a `zram0` line for the same purpose. Beta 4 needs that.
+
+`lomiri-indicator-datetime` crashed once at the first of these starts and came back by itself; the same happened once in
+an earlier start, so it is not related to `vendor`.
+
+The phone now has beta 3 and Samsung's `vendor`. Way back: `before-beta3/{vendor,dtb,boot}.img` in the phone's
+`a50-next` folder (`vendor` `48f5e9bf…`, also on the owner's PC), then beta 2. Not tested yet with this `vendor`:
+camera, sound by ear, video, Waydroid, sleep. Not covered by it: Samsung's `dtbo`/`vbmeta` state after Odin, a fresh `/data`.
+
 ## Next
 
-0. Beta 3 on the phone over beta 2, no formatting; then, with a backup of the current `vendor`, Samsung's original
-   `vendor`. That tests most of the stock situation without erasing anything. Way back: write the backup, install beta 2.
+0. Beta 4: zram swap that does not depend on the `vendor`, as the Fold3 port does.
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
 2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
    This erases the phone and replaces the test phone's changed partitions.
