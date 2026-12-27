@@ -19,7 +19,8 @@ then: stability work and the TWRP zip.
 23 December, kernel `c8693ff4…`) and **TWRP on the recovery partition**, so OTA updates need the
 UBports recovery (`b2c75255…`) back first. Two hours of use passed; the clean install is open. Known issue: dull sound in videos, upstream. Tests and way back:
 [069](experiments/069-beta-zip.md). **Before publishing:** the test phone's `vendor`, `dtb` and `vbmeta` are not Samsung's originals, so installing from stock is unproven:
-[070](experiments/070-install-from-stock.md). Do not use the official daily of 26 December: Lomiri
+[070](experiments/070-install-from-stock.md). **Beta 3 is built for that** (own `dtb`, two Knox services off, refuses other
+ROMs' vendor) and waits for its first install; steps in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
 
 ## Phone, 23 December

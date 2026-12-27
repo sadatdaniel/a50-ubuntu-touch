@@ -63,8 +63,16 @@ recovery (now also: refuses another ROM's vendor, writes and reads back `dtb`), 
 Not checked: an OTA that writes `dtb` (needs a recovery built with the new fstab), `wsm` (stays in the vendor manifest;
 it only starts when an app asks for it).
 
+**Built 27 December, not on a phone yet, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta3.zip`,
+1298936349 bytes, `906a05c114b7df2b3aefaf5ba29f0a5d034d43aba4d47ea44627a68bf3ebca73`; system image `4031e1d2…`,
+`build_number` 7, from `b567078`. Same Ubuntu inputs and kernel as beta 2 ([069](069-beta-zip.md)). `dpkg --audit` and
+`ldd -r` on Lomiri clean; the whole zip installed with TWRP's own tools on test partitions, all three images read back
+equal, `e2fsck` clean. CI run 52163534771 puts `dtb.img` in the device tarball too.
+
 ## Next
 
+0. Beta 3 on the phone over beta 2, no formatting; then, with a backup of the current `vendor`, Samsung's original
+   `vendor`. That tests most of the stock situation without erasing anything. Way back: write the backup, install beta 2.
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
 2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
    This erases the phone and replaces the test phone's changed partitions.
