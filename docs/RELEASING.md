@@ -41,6 +41,7 @@ ubuntu-touch-a50-26.04-1.x-YYYY-MM-DD.zip
 └── install/
     ├── a50-install.sh    the install, readable and dry-runnable on its own
     ├── boot.img          kernel + Halium initramfs
+    ├── dtb.img           the kernel's device tree, for its own partition
     ├── rootfs.img.gz.NN  Ubuntu Touch 26.04 + Halium 11 GSI + this port, in 128 MiB parts
     │                     (TWRP's unzip loads a whole entry into memory)
     ├── manifest.txt      what this build is made of
@@ -60,6 +61,8 @@ that is what the installer reads back and compares.
   archive/metadata validation must pass.
 * A boot image from `./build.sh` or the `conventional-build` workflow. **It must be one
   that has booted on the device.**
+* `overlay/partitions/dtb.img` is committed. If the kernel's `.dts` files change, rebuild it with
+  `scripts/release/build-dtb.sh` (pinned to a kernel commit), which compares it with the committed file.
 * About 10 GB of scratch space. The rootfs image is 5.2 GiB and compresses to about
   1.3 GB.
 

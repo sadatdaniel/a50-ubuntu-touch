@@ -23,8 +23,9 @@ What each means for a stock phone:
   ([0002](https://github.com/Halium/hybris-patches/blob/halium-11.0/system/core/0002-halium-init-modify-mount_all-to-skip-mounts-and-trig.patch))
   skips the mounts and always reports "not encrypted". `/data` still has to be formatted.
 - **zram fstab: no problem expected.** Ubuntu Touch has its own `zram-swap`.
-- **`vaultkeeper`, `proca`: unknown.** `cass` and `emservice`, two services of the same kind, did hang the container.
-- **`dtb`: unknown, highest risk.** Our Mint-based kernel has never started with Samsung's DTB.
+- **`vaultkeeper`, `proca`: unknown,** so beta 3 stops them. `cass` and `emservice`, two services of the same kind, did hang the container.
+- **`dtb`: unknown,** so beta 3 brings its own. Our Mint-based kernel has never started with Samsung's DTB.
+- **`dtbo`: no change needed.** The test phone has Samsung's signed one (`A505FDDS9CVJ1`).
 
 ## What the conventions say
 
@@ -46,14 +47,26 @@ official page now offers `twrp-3.7.0_11-0-a505f`, not tested with our zip.
 One route for everybody, because it gives a known start: Samsung's Android 11 with Odin, unlock, TWRP with
 vbmeta, Format Data, our zip. Other ROMs may replace `vendor`, `dtb` or `dtbo`; stock puts them back.
 
+## Changed in beta 3
+
+| What | How | Convention |
+|---|---|---|
+| `dtb` | `overlay/partitions/dtb.img`, in the zip and the device tarball | the build tools copy `overlay/*` next to `partitions/`; `system-image-upgrader` writes `partitions/NAME.img` to every partition in the recovery's fstab, so `recovery.fstab` now lists `dtb`. The S20 and A33 ports also commit a prebuilt DTB, but theirs goes into the boot image. No official port with a separate `dtb` partition was found |
+| `vaultkeeper`, `proca` | `vaultkeeper_common.rc` and `pa_daemon_teegris.rc` replaced by an empty file inside the container | the Galaxy Z Fold3 port does it with `vaultkeeper_common.rc` and `pa_daemon_qsee.rc`, the Qualcomm twin |
+| Other ROMs' `vendor` | the installer wants Samsung's build number (`A505F…`), not its fingerprint, which other ROMs copy | as the LineageOS guides: stock first |
+
+**The DTB is not a new risk:** built from our kernel source (`scripts/release/build-dtb.sh`) it is byte-identical to
+Mint's (`5c25a978…`), and padded with zeros to 8 MiB identical to the test phone's partition in August (`13d08eac…`).
+
+Checked off the phone: DTB rebuilt in a clean container, installer tests with the tools of TWRP 3.7.1 and of the UBports
+recovery (now also: refuses another ROM's vendor, writes and reads back `dtb`), packaging test.
+Not checked: an OTA that writes `dtb` (needs a recovery built with the new fstab), `wsm` (stays in the vendor manifest;
+it only starts when an app asks for it).
+
 ## Next
 
-1. Build: put the DTB of our own kernel tree in the zip and write it to `dtb`; check first how official
-   ports and the recovery handle that partition, so OTA does the same.
-2. Build: disable `vaultkeeper` and `proca` the way the official ports do.
-3. Installer: refuse a vendor that is not Samsung's (`ro.vendor.build.fingerprint`), and point to the stock step.
-4. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
-5. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
+1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
+2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
-Until step 5 passes, the zip must not be published as installable from stock.
+Until step 2 passes, the zip must not be published as installable from stock.

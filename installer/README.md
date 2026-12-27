@@ -12,6 +12,7 @@ It writes what the fastboot sequence would write, and nothing else:
 | | |
 | --- | --- |
 | `rootfs.img` | the `system` partition, found by name, at least as large as the image |
+| `dtb.img` | the `dtb` partition: S-Boot reads the kernel's device tree from there, not from `boot` |
 | `boot.img` | the `boot` partition, found by name, checked to be exactly 57,671,680 bytes |
 
 `vendor`, `efs`, `modem`, `recovery` and the bootloader are not touched. `/data` is
@@ -45,14 +46,14 @@ Everything here is checked before the first write:
 * **A `boot` partition that is not 57,671,680 bytes, or a `system` partition smaller
   than the image.** Sizes are measured on the phone, so storage variants need no
   separate zip.
-* **A `vendor` partition that is not Android 11.** Another Android 11 build only gets
-  a note.
+* **A `vendor` partition that is not Samsung's Android 11.** Another Samsung Android 11
+  build only gets a note.
 * **A `/data` that will not mount, or still holds Android** - encrypted, or with
   Android's encryption policy still in place. Format Data first.
 * **A `/data` with `ubuntu.img` or `rootfs.img`** - a September test build.
-* **A damaged zip.** Both images are unpacked and hashed once before writing.
+* **A damaged zip.** All images are unpacked and hashed once before writing.
 
-Then `system` is written and read back, and only after that `boot`. If a read-back does
+Then `system` is written and read back, then `dtb`, and `boot` last. If a read-back does
 not match, it says not to reboot and to install again.
 
 ## Updating an existing install

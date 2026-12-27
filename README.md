@@ -65,8 +65,8 @@ tried, and the US carrier variants may not permit an unlocked bootloader at all.
 
 You will lose everything on the phone. Back it up first.
 
-**Coming from LineageOS or another ROM?** Install Samsung's Android 11 with Odin first, as above. Other ROMs can
-replace partitions this port needs and does not write.
+**Coming from LineageOS or another ROM?** Install Samsung's Android 11 with Odin first, as above. Other ROMs
+replace the `vendor` partition, which this port needs and does not write; the installer refuses such a phone.
 
 1. **Unlock the bootloader.**
    Settings, About phone, Software information, tap *Build number* seven times;
@@ -105,12 +105,13 @@ Copy the zip to the phone (SD card, or `adb push` from TWRP), then:
 **TWRP, Install, select `ubuntu-touch-a50-*.zip`, swipe.** Then **Reboot, System**. If
 TWRP offers to install its app, choose *Do not install*.
 
-The installer checks the phone and the whole download first, then writes two things
-and reads both back:
+The installer checks the phone and the whole download first, then writes three things
+and reads them back:
 
 | what | where |
 | --- | --- |
 | `rootfs.img` - Ubuntu Touch 26.04 + Halium 11 GSI + this port | the `system` partition |
+| `dtb.img` - the kernel's device tree | the `dtb` partition |
 | `boot.img` - kernel + Halium initramfs | the `boot` partition |
 
 It does **not** touch `vendor`, `efs`, `modem`, `recovery` or the bootloader. TWRP
@@ -129,7 +130,7 @@ writing if
 
 * the phone is not an `SM-A505F` (it reads the model from the bootloader version)
 * the `system` partition is smaller than the image (5300 MiB)
-* the `vendor` partition is not Samsung's Android 11
+* the `vendor` partition is not Samsung's own Android 11
 * `/data` is encrypted, still holds Android, or holds a September test build
 * the zip is damaged
 
