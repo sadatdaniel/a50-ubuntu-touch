@@ -1,7 +1,7 @@
 # 069 — Beta zip for TWRP, system-partition layout
 
 26 December 2026. Asked for by the owner: other SM-A505F owners should be able to
-install the port from TWRP, like LineageOS. **Beta 1 failed on the phone, beta 2 is built; neither is published.**
+install the port from TWRP, like LineageOS. **Beta 1 failed on the phone, beta 2 runs; neither is published.**
 
 ## Beta 1 on the phone, 27 December: installs, but Lomiri does not start
 
@@ -20,7 +20,12 @@ install the port from TWRP, like LineageOS. **Beta 1 failed on the phone, beta 2
 release `inputs-20261223`), which this phone ran as OTA 4. `build_number` 6, built from `0d82baf`.
 `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta2.zip`, 1298965180 bytes,
 `179a097b3a45b3f19473d233cb7c0a5c31d100a68ecbda1620705692d56c2fe5`; system image `a6e53c40…`.
-`e2fsck` and `dpkg --audit` clean. **Not installed yet.**
+`e2fsck` and `dpkg --audit` clean.
+
+**Installed 27 December about 13:00** over beta 1 with TWRP, without formatting: dry run passed,
+100 s, both partitions read back equal. Lomiri runs, no failed system or user units, no service
+crash in the first minute, Wi-Fi, 12 apps, photos and videos still there. Still to be checked by the owner:
+unlock, touch, sound, camera, sleep, Waydroid. The clean-install test is open.
 
 Way back: `/data/a50-ota-test/system-ota4.img` `9ce88344d550cd4b4bd9f411a945fa8def3bab90152556a08d2b189a2b5bd2db`,
 kernel unchanged. TWRP is on the recovery partition; the UBports recovery is `b2c75255…`.
