@@ -1,9 +1,31 @@
 # 069 — Beta zip for TWRP, system-partition layout
 
 26 December 2026. Asked for by the owner: other SM-A505F owners should be able to
-install the port from TWRP, like LineageOS. **Not installed on a phone yet, not published.**
+install the port from TWRP, like LineageOS. **Beta 1 failed on the phone, beta 2 is built; neither is published.**
 
-## What is in it
+## Beta 1 on the phone, 27 December: installs, but Lomiri does not start
+
+- TWRP 3.7.1: dry run passed (37 s), install took 102 s, both partitions matched the zip in a
+  separate read, user data stayed, first start 43 s, no failed system units.
+- **Lomiri exits with 127**, `undefined symbol: qtmir::BasicSetDisplayConfigurationStorage`; the
+  phone falls back to a login screen that cannot log in.
+- Cause is upstream: the daily of 26 December has `qtmir` of 23 December
+  ([qtmir!199](https://gitlab.com/ubports/development/core/qtmir/-/merge_requests/199), Mir 1 removed)
+  but `lomiri` of 21 December. Fixed in [lomiri!391](https://gitlab.com/ubports/development/core/lomiri/-/merge_requests/391),
+  merged 27 December; the two `lomiri` main builds after it failed, so no fixed daily exists yet.
+- Our tests never loaded Lomiri. `finalize-rootfs.sh` now runs `ldd -r` on it and refuses such a
+  rootfs. Checked: it refuses the faulty system and accepts beta 2.
+
+**Beta 2:** same parts on the official daily of 23 December (`f9c29f23…`, tarball `fce0b2f3…`, from
+release `inputs-20261223`), which this phone ran as OTA 4. `build_number` 6, built from `0d82baf`.
+`ubuntu-touch-a50-26.04-1.x-2026-12-27-beta2.zip`, 1298965180 bytes,
+`179a097b3a45b3f19473d233cb7c0a5c31d100a68ecbda1620705692d56c2fe5`; system image `a6e53c40…`.
+`e2fsck` and `dpkg --audit` clean. **Not installed yet.**
+
+Way back: `/data/a50-ota-test/system-ota4.img` `9ce88344d550cd4b4bd9f411a945fa8def3bab90152556a08d2b189a2b5bd2db`,
+kernel unchanged. TWRP is on the recovery partition; the UBports recovery is `b2c75255…`.
+
+## What was in beta 1
 
 | Part | Identity |
 |---|---|
