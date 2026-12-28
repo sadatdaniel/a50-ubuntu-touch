@@ -194,7 +194,8 @@ all three. The old installation happened to be saved for `swlan0`, so this staye
 - **Needed with it:** `a50-wifi-power.py` prepared the driver for sleep through `swlan0` and does nothing when that is off. It now uses
   `wlan0`; the driver applies the command to all its devices (`slsi_set_host_suspend_mode`).
 - **Cost:** hotspot and Wi-Fi client can no longer run at the same time ([016](016-hotspot-netplan.md)), as on the S7 port.
-- **Not on the phone yet.** A network saved for `p2p0` or `swlan0` has to be forgotten and added again. To check: Wi-Fi after a clean
+- **Tried on the phone the same day, PASS:** the owner hid both devices with `nmcli device set … managed no` (until the next restart), forgot the
+  network and added it again: saved for `wlan0`, connected, internet reachable. The file itself is not on the phone yet. A network saved for `p2p0` or `swlan0` has to be forgotten and added again. To check: Wi-Fi after a clean
   install, hotspot, sleep.
 
 Only Settings and the browser were opened, so sound and camera are not checked on the clean install.

@@ -100,7 +100,7 @@ Install Samsung's firmware as in step 1. This erases the phone.
 
 ## Waydroid
 
-Open the Terminal on Wi-Fi and run `sudo waydroid init` once; it downloads about 2 GB. Only the Waydroid icon is shown:
+Open the Terminal on Wi-Fi and run `sudo waydroid init` once; it downloads about 1 GB. Only the Waydroid icon is shown:
 start Android apps from inside it.
 
 ## Build
