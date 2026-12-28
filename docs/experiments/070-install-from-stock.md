@@ -136,9 +136,9 @@ does not always fail. No matching upstream report found. If it returns: note the
   bytes, `4674e55189144b1245d937d88bd5a28fb8a04c0a61e663dc0924aa5d3edbe13a`; system image `0a8bbd09…`, `build_number` 9,
   from `08e99fd`. Package list differs from beta 4 only in the four Lomiri packages. `dpkg --audit` and `ldd -r` clean; full install with
   TWRP's own tools on test partitions passed.
-- **Missing for others to rebuild it:** the four packages are only in that run (deleted after 3 days) and in the owner's
-  `dl/validated-packages`. They belong in release `inputs-20261223` with an updated `SHA256SUMS` (needs the owner's OK);
-  until then `fetch-release-inputs.sh` stops at them. The build script can make them again.
+- **Others can rebuild it:** with the owner's OK the four packages and an updated `SHA256SUMS` were added to release `inputs-20261223`
+  on 28 December; downloaded again, all four match the lock. The whole `fetch-release-inputs.sh` was not run again.
+- The zip is copied to the phone (`a50-next/beta5.zip`, hash checked), next to `beta4.zip` as the way back.
 
 ## Next
 
