@@ -212,7 +212,8 @@ and sleep test runs. If the merge takes long, install only the four Lomiri packa
 27 December (`882b622e`), is still open, and its new pipeline failed (reason not readable without a login). Its test repository
 still has the build of 20 December, made from Lomiri 0.6.2, older than our 0.6.90, so do not install that one. The four
 commits apply cleanly to our exact version (`bc4949e`, checked with `git apply --check`, not built). Option: build our Lomiri
-version plus these four commits for beta 5, and drop it when an official build has the fix. Needs the owner's OK.
+version plus these four commits for beta 5, and drop it when an official build has the fix. **Done the same day with the
+owner's OK:** beta 5 is built and passed all checks off the phone, not installed yet, see [070](experiments/070-install-from-stock.md).
 
 **Owner's decision, 23 December:** keep the overlay's `Dialogs.qml` (screenshot
 crash, draft 10) until UBports accepts that fix, then delete the file. Until then,

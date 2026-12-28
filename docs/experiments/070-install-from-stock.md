@@ -122,7 +122,27 @@ Waydroid's display service and Lomiri. Not shown to come from beta 4: its only c
 proves nothing. After the next restart Waydroid was opened 80 s after the start and its window came up normally, so opening it early
 does not always fail. No matching upstream report found. If it returns: note the time since boot and look for the two log lines.
 
+## Beta 5: Restart and Power off
+
+- **Problem:** Restart or Power off with apps open crashes Lomiri; only the shell comes back. General Ubuntu Touch bug, see
+  [the handoff](../SESSION-HANDOFF-23.md). Known workaround: close all apps first.
+- **Fix:** UBports' own, [lomiri!387](https://gitlab.com/ubports/development/core/lomiri/-/merge_requests/387) at `882b622e`,
+  still open upstream (its latest pipeline failed, reason not readable without a login). Applied unchanged to our exact Lomiri
+  version (`bc4949e`) by `scripts/experiments/build-lomiri-restart-package.sh`, built against the library versions of our rootfs,
+  [run 52291280173](https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173). **Drop it when the official rootfs has it.**
+- UBports' tests for the two changed parts pass (9 and 5, incl. `closeAllWindowsWhileAppsAreStarting`); the full suite was not run.
+  Against the official packages: same files, modes, dependencies and QML; programs rebuilt, PNGs compressed differently with equal pixels.
+- **Built 28 December, not on a phone yet, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta5.zip`, 1309105223
+  bytes, `4674e55189144b1245d937d88bd5a28fb8a04c0a61e663dc0924aa5d3edbe13a`; system image `0a8bbd09…`, `build_number` 9,
+  from `08e99fd`. Package list differs from beta 4 only in the four Lomiri packages. `dpkg --audit` and `ldd -r` clean; full install with
+  TWRP's own tools on test partitions passed.
+- **Missing for others to rebuild it:** the four packages are only in that run (deleted after 3 days) and in the owner's
+  `dl/validated-packages`. They belong in release `inputs-20261223` with an updated `SHA256SUMS` (needs the owner's OK);
+  until then `fetch-release-inputs.sh` stops at them. The build script can make them again.
+
 ## Next
+
+0. Beta 5 on the phone: Restart and Power off, each with several apps open, must restart or switch off the phone.
 
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
 2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
