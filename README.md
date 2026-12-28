@@ -1,378 +1,138 @@
-# Ubuntu Touch for the Samsung Galaxy A50
+# Ubuntu Touch for the Samsung Galaxy A50 (`a50`, SM-A505F)
 
-**SM-A505F · codename `a50` · Exynos 9610 · Ubuntu Touch 26.04 · Halium 11**
+Halium 11 port of Ubuntu Touch 26.04 for the Exynos 9610 Galaxy A50. The layout follows the UBports community
+ports: a [`deviceinfo`](deviceinfo), an [`overlay/`](overlay) and
+[halium-generic-adaptation-build-tools](https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools).
 
-A community port. Not endorsed by, affiliated with, or supported by the UBports
-Foundation or by Samsung. Built the way UBports community ports are built - a
-`deviceinfo`, an `overlay/`, and
-[`halium-generic-adaptation-build-tools`](https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools)
-- and packaged as a single recovery-flashable zip, because this device has no
-fastboot.
+This is an unofficial port by one person, not made or supported by the UBports Foundation or Samsung. **It is
+developed with the help of AI (Claude)** and tested by hand on one phone.
 
-> **Development port, not a stable release.** Start at the
-> [current handoff](docs/SESSION-HANDOFF-23.md) and the [plan for becoming an
-> official UBports port](docs/official-port-plan.md). Published ZIPs predate the
-> current system-partition layout and recent fixes.
+> **Beta, not published yet.** Do not use the zips from September 2026 in Releases: they are an older layout and were
+> never tested on a phone. The install steps below are **not tested from Samsung's firmware yet**
+> ([070](docs/experiments/070-install-from-stock.md)).
 
----
-
-## Specifications
+## Device
 
 | | |
-| ---: | :--- |
-| **Model** | Samsung Galaxy A50, SM-A505F (`a50dd`, dual SIM) |
-| **SoC** | Samsung Exynos 9610 (`universal9610`), 10 nm |
-| **CPU** | Octa-core, 4x Cortex-A73 @ 2.3 GHz + 4x Cortex-A53 @ 1.7 GHz |
-| **GPU** | Mali-G72 MP3 |
-| **RAM** | 4 GB (`MemTotal: 3651020 kB`) |
-| **Storage** | 128 GB UFS (`sda`, 127,943,049,216 bytes) |
-| **Display** | 6.4" Super AMOLED, 1080 x 2340, `ro.sf.lcd_density=420` |
-| **Battery** | 4000 mAh, non-removable |
-| **Kernel** | Linux 4.14.194 |
-| **Shipped Android** | 9 (Pie); this port is built against the **Android 11** vendor image |
+|---|---|
+| Codename | `a50` (`a50dd`) |
+| Model | SM-A505F only. A505FN, A505G, A505U and the others are untested, and the installer refuses them |
+| SoC | Samsung Exynos 9610, ARM64 |
+| Memory / storage | tested with 4 GB / 128 GB; the same zip should fit the other sizes |
+| Kernel | Linux 4.14.194 |
+| Halium base | 11, on Samsung's own Android 11 `vendor` (tested: `A505FDDS9CWA2`) |
+| Partitions | A-only, separate `system`, `vendor` and `dtb`; no fastboot |
 
----
+## Status
 
-## Firmware
+| Feature | State |
+|---|---|
+| Start, display, touch, Restart, Power off | works |
+| Wi-Fi | works |
+| Sound: speaker, microphone | works |
+| Camera: photo, video | works; sound in videos is dull (a limit of Ubuntu Touch's camera, all devices) |
+| Sleep, alarm from sleep | works |
+| Waydroid (Android apps) | works; stayed on its loading screen once, `waydroid session stop` and opening it again helped |
+| Calls, SMS, mobile data, GPS, Bluetooth music, hotspot, file transfer over USB | worked on earlier builds, not checked again on this beta |
+| Bluetooth calls, wired headphones, VoLTE, NFC | untested |
+| Updates from Settings | not available: needs an official UBports port. Install a newer zip instead |
+| Fingerprint reader | not supported, not planned |
 
-Ubuntu Touch runs against **Samsung's own stock vendor partition** - the
-Android 11 `/vendor` provides the audio, camera, GNSS, RIL and sensor HALs that
-libhybris loads. The installer deliberately does not touch it. So the phone
-must be on stock Android 11 **before** you install, and the port has only been
-tested against one build:
-
-| | |
-| ---: | :--- |
-| Vendor fingerprint | `samsung/a50dd/a50:11/RP1A.200720.012/A505FDDS9CWA2:user/release-keys` |
-| Bootloader | `A505FDDS9CVJ1` |
-
-Get there by flashing the stock A505F Android 11 firmware with Odin (Frija,
-SamFirm or samfw.com will fetch it) before you start. **Older Android 9 or 10
-vendor images are untested and will probably not work** - the HAL interfaces
-differ.
-
-Only the `SM-A505F` variant has been tested. Other A50 variants (`A505FN`,
-`A505G`, `A505U`, `A505W`) share the SoC and are likely close, but nobody has
-tried, and the US carrier variants may not permit an unlocked bootloader at all.
-
----
-
-## Before you install
-
-> **Not proven from stock yet.** The only test phone came from another ROM. It now runs with Samsung's
-> original `vendor`, but its `vbmeta` was changed and it was never reset to stock. The steps below are the planned route, not a tested one:
-> [070](docs/experiments/070-install-from-stock.md).
-
-You will lose everything on the phone. Back it up first.
-
-**Coming from LineageOS or another ROM?** Install Samsung's Android 11 with Odin first, as above. Other ROMs
-replace the `vendor` partition, which this port needs and does not write; the installer refuses such a phone.
-
-1. **Unlock the bootloader.**
-   Settings, About phone, Software information, tap *Build number* seven times;
-   then back to Developer options and enable **OEM unlocking**.
-   Power off, hold **Volume Up + Volume Down** while plugging in USB to reach
-   Download mode, and hold **Volume Up** to confirm the unlock. The phone
-   factory-resets itself. Boot Android once more and check that Developer
-   options shows **OEM unlocking greyed out and on**; if it does not, the
-   unlock did not take and nothing below will work.
-
-2. **Install TWRP.**
-   Flash the `.img.tar` as `AP` in Odin, with *Auto Reboot* **off**, **together with a vbmeta image that
-   has verification disabled**. Without it the phone does not start
-   ([TWRP's page for the A505F](https://twrp.me/samsung/samsunggalaxya505f.html)). Tested here:
-   TWRP 3.7.1_12-0 for `a50`, no longer offered there; the 3.7.0 build on that page is untested.
-   Then boot straight into recovery - **Volume Up + Power** - the first time.
-   Letting stock Android boot once restores the stock recovery, and you have to
-   do it again.
-
-3. **Format data.**
-   In TWRP: **Wipe, Format Data, type `yes`.**
-   This is not the same as "wipe data", and it is not optional. Samsung's
-   `/data` is file-based-encrypted; until it is formatted TWRP cannot write to
-   it, and the installer will refuse to run.
-
----
+Details and evidence: [docs/status.md](docs/status.md), [docs/experiments/](docs/experiments).
 
 ## Install
 
-> **Beta, not published yet.** The zips in Releases are from September 2026, use an
-> older layout and were never tested on a phone: do not use them. The current zip is
-> built and tested off the phone; it still needs its first install on hardware.
+**This erases the phone, and unlocking permanently trips Samsung's Knox.** You do this at your own risk. Back up first and charge the phone.
 
-Copy the zip to the phone (SD card, or `adb push` from TWRP), then:
+You need a computer with `adb` and these files:
 
-**TWRP, Install, select `ubuntu-touch-a50-*.zip`, swipe.** Then **Reboot, System**. If
-TWRP offers to install its app, choose *Do not install*.
+- [samloader](https://github.com/topjohnwu/samloader-rs/releases/latest), the tool LineageOS uses for Samsung phones
+- `twrp-3.7.0_11-0-a505f.img` from [TWRP](https://twrp.me/samsung/samsunggalaxya505f.html)
+- `vbmeta.img` and `ubuntu-touch-a50-*.zip` from [Releases](https://github.com/sadatdaniel/a50-ubuntu-touch/releases)
 
-The installer checks the phone and the whole download first, then writes three things
-and reads them back:
+### 1. Samsung's Android 11
 
-| what | where |
-| --- | --- |
-| `rootfs.img` - Ubuntu Touch 26.04 + Halium 11 GSI + this port | the `system` partition |
-| `dtb.img` - the kernel's device tree | the `dtb` partition |
-| `boot.img` - kernel + Halium initramfs | the `boot` partition |
-
-It does **not** touch `vendor`, `efs`, `modem`, `recovery` or the bootloader. TWRP
-stays installed and remains the way back.
-
-**Updating:** install the newer zip the same way, *without* formatting. Apps, files and
-settings live on `/data`, which the installer does not write to. Changes made to the
-system itself (`apt`, edits under `/usr`) are replaced. Settings, Updates does not
-offer updates; that needs the [official port](docs/official-port-plan.md).
-
-### 64 GB, 128 GB, 4 GB and 6 GB phones
-
-One zip for all of them. The installer finds partitions by name and measures them, and
-only user data should differ with storage size, so there is no size to choose. It stops before
-writing if
-
-* the phone is not an `SM-A505F` (it reads the model from the bootloader version)
-* the `system` partition is smaller than the image (5300 MiB)
-* the `vendor` partition is not Samsung's own Android 11
-* `/data` is encrypted, still holds Android, or holds a September test build
-* the zip is damaged
-
-Only a 128 GB phone with 4 GB of memory has run this port. Public Android device trees
-for the A50 list the same boot, recovery and system sizes; one lists a larger system
-partition, which is fine.
-
-First boot takes two to five minutes. If it does not reach the setup wizard,
-plug in USB and `telnet 192.168.2.15` - the Halium initramfs runs a debug shell
-there when the rootfs will not mount.
-
-### Two builds: pick one
-
-| zip | what it is |
-| --- | --- |
-| `ubuntu-touch-a50-26.04-1.x-<date>.zip` | the normal one. SSH off, ADB locked, exactly the published Ubuntu Touch rootfs plus this port |
-| `ubuntu-touch-a50-26.04-1.x-devel-<date>.zip` | **the debug one.** Same port, but you can get a shell into it before it has finished booting |
-
-**Use the debug build if you are testing the port**, which right now is
-everybody — see the warning at the top of the
-[release](https://github.com/sadatdaniel/a50-ubuntu-touch/releases). It is the
-difference between a bug report that says "it did not boot" and one that has a
-journal in it.
-
-The debug build differs in exactly five things, all of them in
-[`scripts/release/add-devel-access.sh`](scripts/release/add-devel-access.sh):
-
-* `sshd` is enabled at boot, with password authentication and root login
-  allowed (a drop-in over the shipped `PasswordAuthentication no`)
-* **root's password is `1234`**
-* `usb-tethering.service` is enabled, so USB networking comes up on its own
-* `ADBD_SECURE=0` — ADB works without host-key verification
-* `/etc/motd` and `/etc/a50-image-variant` say all of this on the device itself
-
-> **It is not a daily driver.** Anyone who can reach the phone over USB can be
-> root on it. Do not put a SIM you care about in it, and do not leave it on a
-> network you do not control. `passwd root` and
-> `rm /etc/ssh/sshd_config.d/99-a50-devel.conf` turn most of it off.
-
-### Getting a shell on the debug build
-
-Plug in USB. The phone brings up an RNDIS interface and answers on
-**10.15.19.82** — that is `usb-tethering`'s own default, not a local choice —
-so from the PC:
+Check it in Settings, About phone, Software information. **Coming from LineageOS or another ROM, always install Samsung's
+firmware first:** other ROMs replace `vendor`, which this port needs and does not write.
 
 ```sh
-ssh root@10.15.19.82         # password: 1234
-adb shell                    # or this; no key to authorise
+samloader download --model SM-A505F --region YOUR_REGION     # for example INS
+samloader flash --BL BL_*.tar.md5 --AP AP_*.tar.md5 --CP CP_*.tar.md5 --CSC CSC_*.tar.md5
 ```
 
-On Windows, if the interface comes up without an address, give the PC the other
-end from an elevated shell:
+For this and the next steps the phone must be in Download mode: power it off, hold **Volume Up + Volume Down** and
+connect it to the computer, then press **Volume Up** to continue.
 
-```
-netsh interface ip set address "Ethernet 2" static 10.15.19.100 255.255.255.0
-```
+### 2. Unlock the bootloader
 
-(substitute the adapter's real name from `netsh interface show interface`; it
-has to be re-added when the phone re-enumerates).
+1. Connect to Wi-Fi. In Settings, About phone, Software information, tap *Build number* seven times.
+2. In Developer options, switch on **OEM unlocking**.
+3. Go to Download mode, but hold **Volume Up** at the warning and confirm. The phone erases itself.
+4. Go through Android's setup, connect to Wi-Fi, open Developer options again and check that **OEM unlocking** is still on.
 
-What to collect for a bug report:
+### 3. TWRP
+
+`vbmeta.img` switches off Android's boot check. Without it the phone does not start with TWRP. In Download mode:
 
 ```sh
-journalctl -b --no-pager                 # everything, this boot
-journalctl -b -p warning --no-pager      # just the complaints
-systemctl --failed
-dmesg | tail -100
-lxc-attach -n android -- /system/bin/logcat -d -b all    # Android HAL errors
-                                                         # appear NOWHERE else
-systemctl status a50-container-prepare.service   # did the port's own setup run?
-cat /etc/a50-image-variant
+samloader flash --partition VBMETA vbmeta.img --partition RECOVERY twrp-3.7.0_11-0-a505f.img --no-reboot
 ```
 
-`lxc-attach … logcat` is the one people miss. HAL failures do not reach the
-journal or `dmesg` at all, and processes outside the container that load
-Android libraries through libhybris log there too.
+Then hold **Volume Down + Power** until the screen goes off, and straight away **Volume Up + Power** until TWRP shows. If
+Android starts instead, it removes TWRP and you have to repeat this step.
 
-**If it never gets that far** — no `10.15.19.82`, no ADB — the Halium
-initramfs runs a telnet debug shell on **192.168.2.15** over USB when the
-rootfs will not mount. `telnet 192.168.2.15`, then look at `/proc/last_kmsg`
-and whether `/tmpmnt/rootfs.img` is there.
+### 4. Ubuntu Touch
 
-### Going back to Android
+1. In TWRP: **Wipe, Format Data**, type `yes`. This is required: Samsung encrypts `/data`.
+2. **Reboot, Recovery**, then copy the zip: `adb push ubuntu-touch-a50-VERSION.zip /sdcard/`
+3. **Install**, choose the zip, swipe. It checks the phone and the zip before it writes `system`, `dtb` and `boot`, and
+   reads each one back.
+4. **Reboot, System**. If TWRP offers its app, choose *Do not install*. The first start takes two to five minutes.
 
-TWRP, Wipe, Format Data, then flash stock firmware with Odin as usual. The port
-never modifies anything Odin does not overwrite.
+## Update
 
----
+Install the newer zip with TWRP in the same way, **without** formatting. Apps, files and settings stay. Changes to the
+system itself (`apt`, files under `/usr`) are replaced.
 
-## What works
+## Back to Android
 
-Everything below was checked on the device, not inferred. The detail behind
-each line is in [`docs/status.md`](docs/status.md) and the numbered experiments
-in [`docs/experiments/`](docs/experiments).
+Install Samsung's firmware as in step 1. This erases the phone.
 
-- [x] Boots to the Lomiri UI, and survives reboots
-- [x] Display, touch, backlight, rotation
-- [x] Wi-Fi, including the indicator and hotspot
-- [x] **Mobile data** - 2G/3G/4G, registers on LTE, both SIM slots defined
-- [x] **Phone calls**
-- [x] SMS
-- [x] Signal strength indicator (needed an RSRP-appropriate `signalStrengthRange`)
-- [x] **Audio** - speaker, ringtone, media, in-call
-- [x] **Bluetooth**, including **A2DP** audio to earbuds
-- [x] **GPS** - real satellites, a position once a second, from a cold boot
-- [x] Location sessions for apps (Pure Maps, uNav)
-- [x] **Waydroid** - Android 13 apps, with its own binder domain compiled in
-- [x] Sensors: accelerometer, proximity, light
-- [x] USB: ADB, charging, MTP file transfer (checked with Windows)
-- [x] **Camera** - photos, video recording and playback, since GSI 1585
-- [x] **AppArmor** - app confinement enabled
-- [x] **Automatic sleep** - 22 and 20 days of uptime in Oct-Dec 2026, about 9% battery a day idle
-- [x] SSH (enable it in Settings, About, Developer mode)
-- [x] OpenStore, after the 26.04 libxml2 SONAME co-install
-- [x] Morph browser, including Google Maps
+## Waydroid
 
-### Not working
+Open the Terminal on Wi-Fi and run `sudo waydroid init` once; it downloads about 2 GB. Only the Waydroid icon is shown:
+start Android apps from inside it.
 
-- [ ] **OTA updates.** Four local updates through UBports' own
-      `system-image-upgrader` worked and kept user data
-      ([065](docs/experiments/065-system-partition-ota.md)). Real updates need
-      an `a50` device on `system-image.ubports.com`, which has none yet.
-- [ ] Untested: Bluetooth HFP (calls over Bluetooth), wired headphones,
-      earpiece routing, VoLTE, NFC.
+## Build
 
-### Not supported
-
-- **Fingerprint reader.** Closed on 23 December 2026; no further work is planned.
-  Use a PIN or passphrase. Findings: [experiment 012](docs/experiments/012-fingerprint.md).
-
-### Waydroid
-
-Waydroid is already in the Ubuntu Touch 26.04 rootfs, so there is nothing to
-install. Initialise it once, on Wi-Fi - it downloads about 2 GB:
+On Ubuntu 22.04 with the packages listed in [conventional-build.yml](.github/workflows/conventional-build.yml):
 
 ```sh
-sudo waydroid init
+./build.sh                                        # kernel, boot image and device package: out/device_a50.tar.xz
+bash scripts/release/fetch-release-inputs.sh      # the exact Ubuntu Touch and Halium files of the release
 ```
 
-It picks the right images by itself: LineageOS 20 (Android 13) `VANILLA`, with
-the **`HALIUM_11`** vendor image that matches this port's Android 11 vendor
-base. Those images land under `/var/lib/waydroid`, which Ubuntu Touch mounts
-from userdata, so they do not consume the 6 GB rootfs.
+[docs/RELEASING.md](docs/RELEASING.md) explains how these become the zip, [the debug build](docs/debug-build.md) and how
+each is checked. `scripts/release/build-vbmeta.sh` makes `vbmeta.img`. **Do not flash the `recovery.img` from `out/` yet**
+([handoff 23](docs/SESSION-HANDOFF-23.md)). Nothing of Samsung's is in this repository or in the zip.
 
-Everything else Waydroid needs on this device is already shipped: the `anbox-*`
-binder devices are compiled into the kernel (this 4.14 tree has no binderfs),
-a systemd *user* unit starts the session with the right bus, and Waydroid's
-crash-looping camera provider is disabled.
+## Report a bug
 
-Only the `Waydroid` launcher icon is shown, deliberately. In single-window mode
-Waydroid exposes a single Android surface, so opening a second app steals the
-surface from the first. Start Android apps from inside Android.
+Search the [issues](https://github.com/sadatdaniel/a50-ubuntu-touch/issues) first, then open one with the zip's version,
+what you did and what happened. `journalctl -b --no-pager` in the Terminal gives the log; remove phone numbers and
+names before posting it. Please do not report problems of this port to UBports.
 
----
+## More
 
-## Build it yourself
+- [Current state and next steps](docs/SESSION-HANDOFF-23.md), [plan for an official port](docs/official-port-plan.md)
+- [How updates work](docs/UPDATING.md), [Halium image used](gsi.lock)
+- Kernel: [android_kernel_samsung_exynos9610_mint](https://github.com/sadatdaniel/android_kernel_samsung_exynos9610_mint)
 
-Everything needed is in git and the archived release inputs. The kernel loads
-Samsung's firmware from the phone's own `/vendor`, so no blobs are needed.
+## Credits
 
-```sh
-git clone https://github.com/sadatdaniel/a50-ubuntu-touch
-git clone https://github.com/sadatdaniel/a50-halium
-```
+[UBports](https://ubports.com) and [Halium](https://halium.org), the Mint kernel for the Exynos 9610, the UBports Galaxy S7, S10 and
+Z Fold3 ports, [LineageOS](https://lineageos.org), [Waydroid](https://waydro.id) and [TWRP](https://twrp.me).
 
-### 1. Kernel and device package
+## License
 
-UBports' own tools build the kernel, boot image and device package. Use Ubuntu
-22.04 with the packages listed in
-[conventional-build.yml](.github/workflows/conventional-build.yml), which runs the
-same build on GitHub:
-
-```sh
-cd a50-ubuntu-touch
-./build.sh          # result: out/device_a50.tar.xz
-```
-
-It uses the tools' GCC, like UBports' Galaxy S7 port. The `boot.img` inside runs on
-the SM-A505F since 23 December 2026. **Do not flash its `recovery.img` yet**: it
-lacks the recovery DTBO ([handoff 23](docs/SESSION-HANDOFF-23.md)).
-[a50-halium](https://github.com/sadatdaniel/a50-halium) holds the older Proton clang
-kernel build.
-
-### 2. The flashable zip
-
-Run `bash scripts/release/fetch-release-inputs.sh` to restore `dl/` (GSI, rootfs and
-`dl/validated-packages`) from the archived release, verified against the cohort in
-[059](docs/experiments/059-image-package-integration.md). Package installation
-requires ARM64 execution, natively or through configured binfmt. Actual fresh
-image installation/clean boot remain pending; these are candidate build steps.
-
-```sh
-cd a50-ubuntu-touch
-# boot.img: partitions/boot.img from out/device_a50.tar.xz of step 1
-sudo ./scripts/release/build-device-tarball.sh --boot boot.img
-sudo BUILD_NUMBER=5 ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages
-     ./scripts/release/make-installer-zip.sh  --version "$(date -u +%F)"
-
-# ...or the debug build: same thing, plus sshd, a root password, USB
-# networking and unlocked ADB
-sudo BUILD_NUMBER=5 ./scripts/release/build-rootfs-image.sh  --device-tarball out/device_a50.tar.xz --package-bundle dl/validated-packages --devel
-     ./scripts/release/make-installer-zip.sh  --version "$(date -u +%F)" --variant devel
-```
-
-Needs root and a loop device, so run it in a container if the host cannot
-oblige. The Ubuntu Touch rootfs and the Halium 11 GSI are downloaded from
-UBports; nothing proprietary is redistributed.
-[`docs/RELEASING.md`](docs/RELEASING.md) has the long version, including the
-two places where this port has to deviate from upstream's scripts, and why.
-
----
-
-## How this repository is organised
-
-| | |
-| --- | --- |
-| [`deviceinfo`](deviceinfo) | the port's parameters. Every value is marked `[V]` verified, `[C]` convention or `[?]` untested guess, with the evidence in the comment |
-| [`overlay/system/`](overlay/system) | the port's userspace, mirroring `/`. Installed into the rootfs by the device tarball |
-| [`installer/`](installer) | the recovery-flashable installer |
-| [`scripts/release/`](scripts/release) | what builds a release |
-| [`docs/UPSTREAMING.md`](docs/UPSTREAMING.md) | how this port would join UBports' update channels, and what it is short of |
-| [`gsi.lock`](gsi.lock) | the Halium GSI this port ships, pinned by build number and hash |
-| [`docs/UPDATING.md`](docs/UPDATING.md) | how updating works - kernel, rootfs, and why there is no OTA |
-| [`docs/status.md`](docs/status.md) | the honest inventory: what is proven, how it was checked, and what is not |
-| [`docs/experiments/`](docs/experiments) | one file per investigation - question first, result second, failures included |
-| [`REPRODUCE.md`](REPRODUCE.md) | getting from stock to this port's state without this repository's author |
-
-Sibling repositories:
-
-| | |
-| --- | --- |
-| [a50-halium](https://github.com/sadatdaniel/a50-halium) | the kernel: pinned source, the patch series, the reproducible build |
-| [a50-droidian](https://github.com/sadatdaniel/a50-droidian) | a Droidian port of the same device. The **diagnoses** transfer; the Debian packaging does not |
-
-The working rules, which are why the docs read the way they do: search for the
-known fix before improvising; read the source that is installed, not upstream
-master; "returned 0" is not "worked"; an absent log line is not evidence; one
-variable per test; write up failures as carefully as successes.
-
----
-
-## Licence
-
-GPL-2.0, matching the kernel source and the sibling repositories. No
-proprietary vendor blobs are committed or redistributed here.
+GPL-2.0, like the kernel.

@@ -24,7 +24,7 @@ user_actions:
   a50_check:
     title: "Check model, firmware and bootloader"
     description: "Only the SM-A505F is tested. It must run Samsung's Android 11 firmware and have an unlocked bootloader. Unlocking erases the phone."
-    link: "https://github.com/sadatdaniel/a50-ubuntu-touch#before-you-install"
+    link: "https://github.com/sadatdaniel/a50-ubuntu-touch#install"
 unlock: []
 operating_systems:
   - name: "Ubuntu Touch"

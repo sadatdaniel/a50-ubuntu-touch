@@ -152,10 +152,30 @@ does not always fail. No matching upstream report found. If it returns: note the
 
 - Still open: `lomiri-indicator-datetime` crashes at the start of some boots (3 of the last 11) and is restarted by itself.
 
+## Our own vbmeta image, 28 December
+
+- **Convention:** LineageOS offers a `vbmeta.img` of its own build for its Qualcomm Samsungs
+  ([template](https://github.com/LineageOS/lineage_wiki/blob/main/_includes/templates/device_specific/before_recovery_install_samsung_qcom.md)).
+  Read from its S20 FE and A52 files: SHA256_RSA4096, flags 3. The A50 device trees of
+  [Eureka](https://github.com/eurekadevelopment/android_device_samsung_universal9610-common/blob/HEAD/BoardConfigCommon.mk) and
+  [raaydown](https://github.com/raaydown/android_device_samsung_a50) set `--flags 3` too. LineageOS has no official A50 build;
+  the one on the owner's PC is a generic system image without any A50 part.
+- **Ours:** `scripts/release/build-vbmeta.sh`, AOSP's `avbtool` 1.3.0 and public test key, both pinned by hash. `vbmeta.img`,
+  4096 bytes, `98960d1dd261dd41ef6be611dc3afa357fe08b5e475ce58f7f5329a264b25025`, the same from Ubuntu 22.04 and 24.04;
+  `verify_image` passes. `vbmeta.tar` for Odin differs between tar versions, its content does not.
+- **Differences to the LineageOS files and to the one on the test phone** (Samsung's, patched to flags 3): no descriptors and rollback
+  index 0 (the test phone's is 0 too). With flags 3 descriptors should not be read. **Not on a phone yet.**
+- **Tool for the guide:** `samloader-rs`, which the LineageOS wiki now uses for Samsung phones, also for Exynos ones
+  ([A53](https://wiki.lineageos.org/devices/a53x/install/)). It downloads Samsung's firmware and flashes it. Not run by us yet.
+- README rewritten in the format of the official ports (Galaxy S10, Moto G52, OnePlus 9, Lenovo M10). Its install steps are what
+  the test below must follow word for word.
+
 ## Next
 
-1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
-2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
+1. **Owner present, with their OK, nothing erased:** back up `vbmeta`, write ours in TWRP, start Ubuntu Touch and TWRP once each.
+   Way back: the backup, or the owner's patched file with Odin.
+2. Off the phone: run `test-installer.sh` with TWRP 3.7.0_11-0-a505f, the build people can still download.
+3. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
-Until step 2 passes, the zip must not be published as installable from stock.
+Until step 3 passes, the zip must not be published as installable from stock.
