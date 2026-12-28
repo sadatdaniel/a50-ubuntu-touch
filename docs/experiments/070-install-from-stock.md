@@ -164,7 +164,11 @@ does not always fail. No matching upstream report found. If it returns: note the
   4096 bytes, `98960d1dd261dd41ef6be611dc3afa357fe08b5e475ce58f7f5329a264b25025`, the same from Ubuntu 22.04 and 24.04;
   `verify_image` passes. `vbmeta.tar` for Odin differs between tar versions, its content does not.
 - **Differences to the LineageOS files and to the one on the test phone** (Samsung's, patched to flags 3): no descriptors and rollback
-  index 0 (the test phone's is 0 too). With flags 3 descriptors should not be read. **Not on a phone yet.**
+  index 0 (the test phone's is 0 too). With flags 3 descriptors should not be read.
+- **On the phone, 28 December, owner present, PASS:** old image (`049f6b0c…`, the same as in August) saved, ours written in TWRP and read back;
+  TWRP 3.7.1 started again after 36 s and Ubuntu Touch after 30 s, no failed unit, swap and Wi-Fi on. It stays on the phone. Way back:
+  `a50-next/before-vbmeta/vbmeta.img` on the phone. Written with TWRP, not with `samloader` or Odin, and only the first
+  4096 of 65536 bytes are ours, as those tools would do too.
 - **Tool for the guide:** `samloader-rs`, which the LineageOS wiki now uses for Samsung phones, also for Exynos ones
   ([A53](https://wiki.lineageos.org/devices/a53x/install/)). It downloads Samsung's firmware and flashes it. Not run by us yet.
 - README rewritten in the format of the official ports (Galaxy S10, Moto G52, OnePlus 9, Lenovo M10). Its install steps are what
@@ -172,10 +176,8 @@ does not always fail. No matching upstream report found. If it returns: note the
 
 ## Next
 
-1. **Owner present, with their OK, nothing erased:** back up `vbmeta`, write ours in TWRP, start Ubuntu Touch and TWRP once each.
-   Way back: the backup, or the owner's patched file with Odin.
-2. Off the phone: run `test-installer.sh` with TWRP 3.7.0_11-0-a505f, the build people can still download.
-3. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
+1. Off the phone: run `test-installer.sh` with TWRP 3.7.0_11-0-a505f, the build people can still download.
+2. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
-Until step 3 passes, the zip must not be published as installable from stock.
+Until step 2 passes, the zip must not be published as installable from stock.

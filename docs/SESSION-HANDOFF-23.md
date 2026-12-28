@@ -18,10 +18,11 @@ then: stability work and the TWRP zip.
 **On the phone since 28 December:** beta 5 of the TWRP zip (`build_number` 9, daily of
 23 December, kernel `c8693ff4…`), Samsung's original `vendor` and **TWRP on the recovery partition**, so OTA updates need the
 UBports recovery (`b2c75255…`) back first. The clean install is open. Known issue: dull sound in videos, upstream. Tests and way back:
-[069](experiments/069-beta-zip.md). **Before publishing:** the test phone's `vbmeta` is not Samsung's original and its `/data` is not fresh, so installing from stock is unproven:
+[069](experiments/069-beta-zip.md). **Before publishing:** the phone was never reset to Samsung's firmware and its `/data` is not fresh, so installing from stock is unproven:
 [070](experiments/070-install-from-stock.md). Since beta 3 the zip brings its own `dtb`, stops two Knox services and refuses other
 ROMs' vendor; beta 4 adds the zram swap that used to come from Mint's `vendor` files; beta 5 adds UBports' open fix for Restart and Power off.
-Next: our own `vbmeta.img` on the phone, then the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
+Our own `vbmeta.img` is on the phone since 28 December and works.
+Next: the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
 
 ## Phone, 23 December
