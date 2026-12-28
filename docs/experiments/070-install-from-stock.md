@@ -198,7 +198,8 @@ all three. The old installation happened to be saved for `swlan0`, so this staye
   network and added it again: saved for `wlan0`, connected, internet reachable. The file itself is not on the phone yet. A network saved for `p2p0` or `swlan0` has to be forgotten and added again. To check: Wi-Fi after a clean
   install, hotspot, sleep.
 
-Only Settings and the browser were opened, so sound and camera are not checked on the clean install.
+**Waydroid: PASS.** `sudo waydroid init` in the Terminal (about 17 min on this network), then Android starts; its images take 2.0 GB on
+`/data`, more than the 1.3 GB free on `system`, so they cannot be shipped in the image. Sound and camera: owner's answer pending.
 
 ### Seen on the clean install the same evening, open
 
@@ -207,12 +208,22 @@ Only Settings and the browser were opened, so sound and camera are not checked o
   there's still an active/unfinished touch sequence`, 14 s after unlocking. It ended at about 18:35:40: `maliit-server` was restarted over
   adb and the owner pulled down the panel; which of the two helped is unknown. No matching upstream report found. If it returns: pull down
   the panel first, and look for that line.
+- **The network menu shows only the connected network.** While connected, NetworkManager does not search periodically
+  (`_scan_notify_allowed` in 1.54.3) and the menu never asks for it; the hidden devices used to do the searching. Expected on every
+  phone with one Wi-Fi device, not checked on another one. Turning Wi-Fi off and on should bring the list back (owner to confirm).
 - **`avahi-daemon` fails** (`socket() failed: Permission denied`), started 18:27:44 by a change in Settings. The kernel has
   `CONFIG_ANDROID_PARANOID_NETWORK=y` and `avahi` is not in `android_net`; Ubuntu Touch adds `systemd-resolve` and
   `systemd-timesync` to it. Affects finding the phone by name on the local network only.
 - **Large gap in the opened panel.** Items are at least 210 px wide (`units.gu(10)`); our `DisplayCutoutsExpanded` leaves 400 px beside the
   notch, so only one fits. The guide's sample (same width and grid unit) has `460 0 160 147`, which leaves 420 px, two items. The note
   in [display-cutout.md](../display-cutout.md) that this is an upstream limit is wrong for this gap. **Fixed:** tried live on the phone with the guide's value, the owner confirms the spacing; in the overlay for beta 6.
+
+## Beta 6: Wi-Fi and the opened panel
+
+**Built 28 December, not published, not on a phone yet:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta6.zip`, 1309233473 bytes,
+`2793aab8c3dd49aa789ff00d4cdfabdbd8b0c1c3b67316fa5734d61c55340e1f`; system image `493aa404…`, `build_number` 10, from `cd6105f`.
+Same 1657 packages, kernel and `dtb` as beta 5. New: only `wlan0` for NetworkManager, the sleep helper on `wlan0`, notch width of the
+opened panel. File system and `dpkg --audit` clean, `ldd -r` on Lomiri clean, our files as committed.
 
 ## Next
 
