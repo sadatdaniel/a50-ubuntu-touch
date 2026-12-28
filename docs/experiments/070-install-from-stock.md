@@ -212,7 +212,7 @@ Only Settings and the browser were opened, so sound and camera are not checked o
   `systemd-timesync` to it. Affects finding the phone by name on the local network only.
 - **Large gap in the opened panel.** Items are at least 210 px wide (`units.gu(10)`); our `DisplayCutoutsExpanded` leaves 400 px beside the
   notch, so only one fits. The guide's sample (same width and grid unit) has `460 0 160 147`, which leaves 420 px, two items. The note
-  in [display-cutout.md](../display-cutout.md) that this is an upstream limit is wrong for this gap. To be tried on the phone, then changed for beta 6.
+  in [display-cutout.md](../display-cutout.md) that this is an upstream limit is wrong for this gap. **Fixed:** tried live on the phone with the guide's value, the owner confirms the spacing; in the overlay for beta 6.
 
 ## Next
 

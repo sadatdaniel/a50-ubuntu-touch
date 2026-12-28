@@ -22,15 +22,15 @@ The proprietary APK is not committed.
   DisplayCutouts example (FP4: 1080px wide, GridUnit 21, collapsed 81,
   expanded 147). The earlier note reusing the 83px collapsed geometry for the
   expanded panel deviated from that convention; the owner reported odd
-  expanded-panel spacing. Horizontal positions stay vendor-derived. Fine-tune
+  expanded-panel spacing. Fine-tune
   with the tool-notch-helper app the docs recommend.
 - Expanded corners 40px (2026-10-19): at the expanded label height (~50-110px)
   the r=151 corner is ~9-40px deep; owner live test (bind-mounted yaml) shows
-  the right tab reaching x=1040. One labelled tab per side of the notch remains;
-  this is a known upstream limitation: Lomiri's notch tracking issue
-  (lomiri#128, after MR 304) lists "indicators should fill available space
-  better" and "large indicators need special handling" as deferred work.
-  Do not tune A50 values against it; it arrives with Lomiri updates.
+  the right tab reaching x=1040.
+- Expanded notch 460/160 (2026-12-28), the guide's sample value, instead of the vendor-derived 440/200. Each item in the opened
+  panel is at least 210px wide (`units.gu(10)`); 440/200 left 400px a side, so only one fitted and the next jumped past the
+  notch. 460/160 leaves exactly 420px. The guide allows areas that differ from the real cutout, because the items have padding.
+  Owner-tested live. An earlier note here called the gap an upstream limit (lomiri#128); for this gap that was wrong.
 
 Validate on-device in dark/light mode and expanded indicators, including clock,
 battery percentage and both SIM indicators. The values are grounded in the
