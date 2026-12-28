@@ -231,6 +231,12 @@ full install with TWRP 3.7.1's tools on test partitions passed.
 unmanaged from the start. Failed: only `avahi-daemon` (service and socket), as before. Way back: the beta 5 zip on the owner's PC.
 Open, owner: forget the Wi-Fi network and add it again, panel, sleep, hotspot.
 
+**SIM on beta 6, 29 December:** a card in slot 2 is read (present, no PIN), also after being taken out and put back while running. It does not
+register: `Status` `denied`, and a network scan lists two of the three German networks as `forbidden`, one as `available`. It is a foreign
+prepaid card, and its provider says roaming must be enabled first. So most likely the card, not proven: the modem gives no reason code. An
+older build registered a German card on LTE ([status](../status.md)). To check: this card in another phone, a German card in this one.
+**Touch freeze:** only the one of 28 December 18:32 on beta 5 is in the logs; not seen again on beta 6 so far.
+
 ## Next
 
 0. Beta 6 is on the phone. Owner tests: forget the Wi-Fi network and add it again (same path as on a new phone), panel, hotspot, sleep.
