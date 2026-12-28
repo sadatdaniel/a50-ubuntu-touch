@@ -119,7 +119,8 @@ Lomiri (`SessionAuthorizer::connection_is_allowed`), but no window followed. In 
 `waydroid session stop` and opening it again worked, with the same swap and the YouTube web app still open. The other two starts
 in the journal (27 December 14:31, 28 December 10:14) were good. Cause unknown; it looks like a timing problem between
 Waydroid's display service and Lomiri. Not shown to come from beta 4: its only change is the swap, but one start each
-proves nothing. No matching upstream report found. If it returns: note the time since boot and look for the two log lines.
+proves nothing. After the next restart Waydroid was opened 80 s after the start and its window came up normally, so opening it early
+does not always fail. No matching upstream report found. If it returns: note the time since boot and look for the two log lines.
 
 ## Next
 
