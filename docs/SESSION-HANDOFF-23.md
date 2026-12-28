@@ -213,7 +213,7 @@ and sleep test runs. If the merge takes long, install only the four Lomiri packa
 still has the build of 20 December, made from Lomiri 0.6.2, older than our 0.6.90, so do not install that one. The four
 commits apply cleanly to our exact version (`bc4949e`, checked with `git apply --check`, not built). Option: build our Lomiri
 version plus these four commits for beta 5, and drop it when an official build has the fix. **Done the same day with the
-owner's OK:** beta 5 is built and passed all checks off the phone, on the phone since 28 December (Restart/Power off work without open apps; test with several apps open pending), see [070](experiments/070-install-from-stock.md).
+owner's OK:** beta 5 is built and passed all checks off the phone, on the phone since 28 December (**Restart and Power off with four apps open: both PASS**), see [070](experiments/070-install-from-stock.md).
 
 **Owner's decision, 23 December:** keep the overlay's `Dialogs.qml` (screenshot
 crash, draft 10) until UBports accepts that fix, then delete the file. Until then,

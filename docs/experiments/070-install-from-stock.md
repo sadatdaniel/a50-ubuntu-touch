@@ -140,16 +140,19 @@ does not always fail. No matching upstream report found. If it returns: note the
   on 28 December; downloaded again, all four match the lock. The whole `fetch-release-inputs.sh` was not run again.
 - **Installed on 28 December, owner present:** dry run and TWRP install passed (99 s); system, dtb and boot read back equal, vendor
   unchanged; back after 29 s, 0 failed units, swap on. Way back: `a50-next/beta4.zip` on the phone.
-- **First button test, 28 December: Restart and Power off both worked, but no app was open**, so the fix is not proven yet. The log shows
+- **First button test, 28 December: Restart and Power off both worked, but no app was open**, so this proved nothing about the fix. The log shows
   11 s and 1 s between unlocking and the power key, only the four system connections to Lomiri
   (`connection_is_allowed`; an open app adds one) and no `lomiri-app-launch--application-…` service being stopped. Beta 4 also restarted
-  correctly that day with only Waydroid open, so the test needs **several** apps. Still pending.
+  correctly that day with only Waydroid open, so the test needs **several** apps.
+- **Second button test, 28 December, PASS:** with Settings, Gallery, Browser and Waydroid open (all four started in the log and
+  connected to Lomiri), Restart gave "The system will reboot now" 17:08:08 and Power off "The system will power off now" 17:09:45, both
+  through to `shutdown.target`; no SIGSEGV of Lomiri. On beta 2 the same tap ended in that crash (27 December, 22:14:17). One pass each.
 - Seen while closing, on beta 4 too: `nuntium` (MMS service) crashes, and Lomiri can end with ABRT after "The system will reboot now". Harmless there.
 - The short start 14 s after Power off with the cable in fits UT's charging mode (`charger.target`); the next start had reset reason 7.
 
-## Next
+- Still open: `lomiri-indicator-datetime` crashes at the start of some boots (3 of the last 11) and is restarted by itself.
 
-0. Beta 5 on the phone: Restart and Power off, each with several apps open, must restart or switch off the phone.
+## Next
 
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
 2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
