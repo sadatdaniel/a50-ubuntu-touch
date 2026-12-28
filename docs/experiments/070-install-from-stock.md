@@ -220,15 +220,20 @@ all three. The old installation happened to be saved for `swlan0`, so this staye
 
 ## Beta 6: Wi-Fi and the opened panel
 
-**Built 28 December, not published, not on a phone yet:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta6.zip`, 1309233473 bytes,
+**Built 28 December, on the phone since the same evening, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta6.zip`, 1309233473 bytes,
 `2793aab8c3dd49aa789ff00d4cdfabdbd8b0c1c3b67316fa5734d61c55340e1f`; system image `493aa404…`, `build_number` 10, from `cd6105f`.
 Same 1657 packages, kernel and `dtb` as beta 5. New: only `wlan0` for NetworkManager, the sleep helper on `wlan0`, notch width of the
 opened panel. File system and `dpkg --audit` clean, `ldd -r` on Lomiri clean, our files as committed,
-full install with TWRP 3.7.1's tools on test partitions passed. Copied to the phone (`a50-next/beta6.zip`, hash checked).
+full install with TWRP 3.7.1's tools on test partitions passed.
+
+**Installed over beta 5 without erasing, 28 December 20:35, owner present:** dry run passed, install 102 s, `system`, `boot` and `dtb` read back equal,
+`vendor` and `vbmeta` unchanged. Back after 23 s: `build_number` 10, no crash, swap on, `wlan0` connected, `p2p0` and `swlan0`
+unmanaged from the start. Failed: only `avahi-daemon` (service and socket), as before. Way back: the beta 5 zip on the owner's PC.
+Open, owner: forget the Wi-Fi network and add it again, panel, sleep, hotspot.
 
 ## Next
 
-0. Beta 6 over beta 5, without erasing: forget the Wi-Fi network and add it again (same path as on a new phone), panel, hotspot, sleep.
+0. Beta 6 is on the phone. Owner tests: forget the Wi-Fi network and add it again (same path as on a new phone), panel, hotspot, sleep.
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
