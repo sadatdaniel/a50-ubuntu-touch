@@ -1,0 +1,407 @@
+From d0de6ccbcccb4d52232e0372048e63993fe77d53 Mon Sep 17 00:00:00 2001
+From: Marius Gripsgard <marius@ubports.com>
+Date: Sat, 19 Dec 2026 06:36:33 +0100
+Subject: [PATCH 1/4] WindowManager: don't iterate over the model while closing
+ windows
+
+closeAllWindows() iterated over m_windowModel and closed each window. An
+app that has no surface yet is stopped as soon as its window is asked to
+close, which removes the window from the model and deletes it. The loop
+then continued over entries that had moved or were gone, and crashed in
+Window::close(). Logging out with an app still starting was enough.
+
+Iterate over a copy that notices deleted windows instead. Also emit
+closedAllWindows() only once: if the last window went away inside the
+loop, it was emitted by removeAt() and again after the loop, which e.g.
+requested a reboot twice.
+---
+ plugins/WindowManager/TopLevelWindowModel.cpp | 22 ++++++++++---
+ .../WindowManager/QtMirApplicationMocks.h     | 17 ++++++++--
+ .../WindowManager/tst_TopLevelWindowModel.cpp | 32 +++++++++++++++++++
+ 3 files changed, 64 insertions(+), 7 deletions(-)
+
+diff --git a/plugins/WindowManager/TopLevelWindowModel.cpp b/plugins/WindowManager/TopLevelWindowModel.cpp
+index ff5102859..c5eef97aa 100644
+--- a/plugins/WindowManager/TopLevelWindowModel.cpp
++++ b/plugins/WindowManager/TopLevelWindowModel.cpp
+@@ -27,6 +27,7 @@
+ 
+ // Qt
+ #include <QDebug>
++#include <QPointer>
+ 
+ // local
+ #include "Window.h"
+@@ -959,14 +960,25 @@ void TopLevelWindowModel::clear()
+ void TopLevelWindowModel::closeAllWindows()
+ {
+     m_closingAllApps = true;
+-    for (auto win : m_windowModel) {
+-        win.window->close();
+-    }
+ 
+-    // This is done after the for loop in the unlikely event that
+-    // an app starts in between this
+     if (m_windowModel.isEmpty()) {
+         Q_EMIT closedAllWindows();
++        return;
++    }
++
++    // Closing the window of an app that's still starting removes it from the model, and deletes it,
++    // right away. So don't iterate over the model itself.
++    QVector<QPointer<Window>> windows;
++    windows.reserve(m_windowModel.count());
++    for (auto const &entry : qAsConst(m_windowModel)) {
++        windows.append(entry.window);
++    }
++
++    // removeAt() emits closedAllWindows() once the last one is gone
++    for (auto const &window : qAsConst(windows)) {
++        if (window) {
++            window->close();
++        }
+     }
+ }
+ 
+diff --git a/tests/plugins/WindowManager/QtMirApplicationMocks.h b/tests/plugins/WindowManager/QtMirApplicationMocks.h
+index 5142e1fcd..281957ef2 100644
+--- a/tests/plugins/WindowManager/QtMirApplicationMocks.h
++++ b/tests/plugins/WindowManager/QtMirApplicationMocks.h
+@@ -115,7 +115,7 @@ public:
+ 
+     }
+ 
+-    void close() override {}
++    void close() override { Q_EMIT closeCalled(); }
+     QString appId() const override { return m_appId;}
+     QString name() const override { return "foo"; }
+     QString comment() const override { return "bar"; }
+@@ -149,6 +149,10 @@ public:
+     bool serverSideDecoration() const override { return false; }
+     int surfaceCount() const override { return 0; }
+ 
++Q_SIGNALS:
++    void closeCalled();
++
++public:
+     QString m_appId;
+     State m_state;
+     RequestedState m_requestedState;
+@@ -207,13 +211,22 @@ public:
+         return application;
+     }
+ 
++    void removeApplication(Application *application)
++    {
++        int const index = m_applications.indexOf(application);
++        beginRemoveRows(QModelIndex(), index, index);
++        m_applications.removeAt(index);
++        endRemoveRows();
++        application->deleteLater();
++    }
++
+     bool stopApplication(const QString &) override { return true; }
+ 
+ private:
+     void prepend(Application *application)
+     {
+         beginInsertRows(QModelIndex(), 0 /*first*/, 0 /*last*/);
+-        m_applications.append(application);
++        m_applications.prepend(application);
+         endInsertRows();
+     }
+ 
+diff --git a/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp b/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp
+index 4abb39daa..e09fe82cb 100644
+--- a/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp
++++ b/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp
+@@ -43,6 +43,8 @@ private Q_SLOTS:
+     void secondSurfaceIsHidden();
+     void rootFocus();
+     void rootFocusInhibit();
++    void closeAllWindowsWhileAppsAreStarting();
++    void closeAllWindowsWithoutWindows();
+ 
+ private:
+     Workspace* workspace{nullptr};
+@@ -200,6 +202,36 @@ void tst_TopLevelWindowModel::rootFocusInhibit()
+     QVERIFY(dummyWindow1FocusSpy->empty());
+ }
+ 
++// Apps that have no surface yet are gone as soon as they're asked to close, which takes their
++// windows out of the model while it's still closing the others.
++void tst_TopLevelWindowModel::closeAllWindowsWhileAppsAreStarting()
++{
++    QVector<QString> closed;
++    for (int i = 0; i < 4; ++i) {
++        auto application = static_cast<Application*>(
++            applicationManager->startApplication(QStringLiteral("app%1").arg(i), QStringList()));
++        connect(application, &Application::closeCalled, this, [this, application, &closed] {
++            closed.append(application->appId());
++            applicationManager->removeApplication(application);
++        });
++    }
++    QCOMPARE(topLevelWindowModel->rowCount(), 4);
++
++    QSignalSpy closedAllWindowsSpy(topLevelWindowModel, &TopLevelWindowModel::closedAllWindows);
++    topLevelWindowModel->closeAllWindows();
++
++    QCOMPARE(closed.count(), 4);
++    QCOMPARE(topLevelWindowModel->rowCount(), 0);
++    QCOMPARE(closedAllWindowsSpy.count(), 1);
++}
++
++void tst_TopLevelWindowModel::closeAllWindowsWithoutWindows()
++{
++    QSignalSpy closedAllWindowsSpy(topLevelWindowModel, &TopLevelWindowModel::closedAllWindows);
++    topLevelWindowModel->closeAllWindows();
++    QCOMPARE(closedAllWindowsSpy.count(), 1);
++}
++
+ QTEST_MAIN(tst_TopLevelWindowModel)
+ 
+ #include "tst_TopLevelWindowModel.moc"
+-- 
+2.55.0.windows.4
+
+
+From 450b7ca2207b60b2a3e79c6235cc309cc187005f Mon Sep 17 00:00:00 2001
+From: Marius Gripsgard <marius@ubports.com>
+Date: Sat, 19 Dec 2026 06:38:10 +0100
+Subject: [PATCH 2/4] src: quit through the event loop instead of calling
+ ::exit()
+
+Qt.quit() called ::exit(0), which destroys Qt's globals and the static
+objects of every library while the other threads keep running. Logging
+out then crashed most of the time: in QSqlDatabase::database() on the
+thread that stores window states, or in the render thread.
+
+Make the event loop return instead, so that main() destroys the QML
+engine and the application in order, as it already does on SIGTERM. The
+connection is queued as QCoreApplication::exit() has no effect before
+the event loop runs.
+---
+ src/LomiriApplication.cpp | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/src/LomiriApplication.cpp b/src/LomiriApplication.cpp
+index e9372250f..a22bf0c5d 100644
+--- a/src/LomiriApplication.cpp
++++ b/src/LomiriApplication.cpp
+@@ -126,12 +126,16 @@ void LomiriApplication::setupQmlEngine()
+ 
+     m_qmlEngine->setNetworkAccessManagerFactory(new CachingNetworkManagerFactory);
+ 
+-    QObject::connect(m_qmlEngine, &QQmlEngine::quit, this, [=](){
++    // Leave through the event loop, so that main() gets to destroy everything in order. Calling
++    // ::exit() from here would destroy Qt's globals while other threads, such as the render thread
++    // and the one that stores window states, are still using them.
++    // Queued, as exit() does nothing if the event loop isn't running yet.
++    QObject::connect(m_qmlEngine, &QQmlEngine::quit, this, [](){
+         qDebug().nospace().noquote() << "Quitting Lomiri... Bye!";
+-        ::exit(0);
+-    });
+-    QObject::connect(m_qmlEngine, &QQmlEngine::exit, this, [=](int ret){
++        QCoreApplication::exit(0);
++    }, Qt::QueuedConnection);
++    QObject::connect(m_qmlEngine, &QQmlEngine::exit, this, [](int ret){
+         qDebug().nospace().noquote() << "Exiting Lomiri... Bye!";
+-        ::exit(ret);
+-    });
++        QCoreApplication::exit(ret);
++    }, Qt::QueuedConnection);
+ }
+-- 
+2.55.0.windows.4
+
+
+From a15203fc224642d7f5277c0a9b05d1cbb52cf46c Mon Sep 17 00:00:00 2001
+From: Marius Gripsgard <marius@ubports.com>
+Date: Sat, 19 Dec 2026 06:38:53 +0100
+Subject: [PATCH 3/4] GlobalShortcut: don't use shortcuts while they're being
+ destroyed
+
+removeShortcut() looked for the destroyed shortcut in the registry by
+comparing QPointers to it, and so created new ones during its
+destruction. By then their shared state may be freed already: once the
+registry dropped its own last pointer, the next comparison used and
+freed it again. Stopping Lomiri with windows open crashed with "double
+free or corruption".
+
+The registry's pointers are null by the time destroyed() is emitted, so
+just drop those.
+---
+ .../GlobalShortcut/globalshortcutregistry.cpp | 15 ++++++-------
+ .../GlobalShortcut/globalshortcutregistry.h   |  2 +-
+ .../GlobalShortcut/GlobalShortcutTest.cpp     | 22 +++++++++++++++++++
+ 3 files changed, 30 insertions(+), 9 deletions(-)
+
+diff --git a/plugins/GlobalShortcut/globalshortcutregistry.cpp b/plugins/GlobalShortcut/globalshortcutregistry.cpp
+index 7bc85c02d..2afbfc552 100644
+--- a/plugins/GlobalShortcut/globalshortcutregistry.cpp
++++ b/plugins/GlobalShortcut/globalshortcutregistry.cpp
+@@ -63,21 +63,20 @@ void GlobalShortcutRegistry::addShortcut(const QVariant &seq, GlobalShortcut *sc
+             m_shortcuts.insert(seq, shortcuts);
+         }
+ 
+-        connect(sc, &GlobalShortcut::destroyed, this, &GlobalShortcutRegistry::removeShortcut);
++        connect(sc, &GlobalShortcut::destroyed, this, &GlobalShortcutRegistry::removeDestroyedShortcuts);
+     }
+ }
+ 
+-void GlobalShortcutRegistry::removeShortcut(QObject *obj)
++void GlobalShortcutRegistry::removeDestroyedShortcuts()
+ {
++    // Our pointers to a shortcut are null by the time it emits destroyed(). Don't look for its
++    // address instead: that makes new QPointers to it, which isn't allowed during its destruction.
+     QMutableMapIterator<QVariant, QVector<QPointer<GlobalShortcut>>> it(m_shortcuts);
+     while (it.hasNext()) {
+         it.next();
+-        GlobalShortcut * scObj = static_cast<GlobalShortcut *>(obj);
+-        if (scObj && it.value().contains(scObj)) {
+-            it.value().removeAll(scObj);
+-            if (it.value().isEmpty()) {
+-                it.remove();
+-            }
++        it.value().removeAll(QPointer<GlobalShortcut>());
++        if (it.value().isEmpty()) {
++            it.remove();
+         }
+     }
+ }
+diff --git a/plugins/GlobalShortcut/globalshortcutregistry.h b/plugins/GlobalShortcut/globalshortcutregistry.h
+index 6e351d568..c592a1028 100644
+--- a/plugins/GlobalShortcut/globalshortcutregistry.h
++++ b/plugins/GlobalShortcut/globalshortcutregistry.h
+@@ -60,7 +60,7 @@ protected:
+     bool eventFilter(QObject *obj, QEvent *event) override;
+ 
+ private Q_SLOTS:
+-    void removeShortcut(QObject *obj);
++    void removeDestroyedShortcuts();
+ 
+ private:
+     GlobalShortcutList m_shortcuts;
+diff --git a/tests/plugins/GlobalShortcut/GlobalShortcutTest.cpp b/tests/plugins/GlobalShortcut/GlobalShortcutTest.cpp
+index 0cf0608dc..f0689fd83 100644
+--- a/tests/plugins/GlobalShortcut/GlobalShortcutTest.cpp
++++ b/tests/plugins/GlobalShortcut/GlobalShortcutTest.cpp
+@@ -15,6 +15,7 @@
+  */
+ 
+ #include "globalshortcut.h"
++#include "globalshortcutregistry.h"
+ 
+ #include <QtTest>
+ #include <QtQuick/QQuickView>
+@@ -68,6 +69,27 @@ private Q_SLOTS:
+         QTRY_COMPARE(shortcutSpy.count(), 0);
+     }
+ 
++    // A destroyed shortcut has to go from all the sequences it's registered for
++    void testDestroyedShortcuts()
++    {
++        GlobalShortcutRegistry registry;
++        auto first = new GlobalShortcut;
++        auto second = new GlobalShortcut;
++        for (int seq : {Qt::Key_A, Qt::Key_B, Qt::Key_C}) {
++            registry.addShortcut(seq, first);
++        }
++        registry.addShortcut(Qt::Key_B, second);
++
++        delete first;
++        QVERIFY(!registry.hasShortcut(Qt::Key_A));
++        QVERIFY(registry.hasShortcut(Qt::Key_B));
++        QCOMPARE(registry.shortcuts().value(Qt::Key_B).count(), 1);
++        QVERIFY(!registry.hasShortcut(Qt::Key_C));
++
++        delete second;
++        QVERIFY(registry.shortcuts().isEmpty());
++    }
++
+ private:
+     QPointer<QQuickView> m_view;
+     GlobalShortcut *m_shortcut = nullptr;
+-- 
+2.55.0.windows.4
+
+
+From 882b622e346494e62584aa8baf789b8db07d0398 Mon Sep 17 00:00:00 2001
+From: Marius Gripsgard <marius@ubports.com>
+Date: Sat, 19 Dec 2026 06:41:05 +0100
+Subject: [PATCH 4/4] WindowManager: clear the focus before deleting the
+ windows
+
+clear() deleted all windows and only then dropped the focused one, which
+made setFocusedWindow() use it after it was deleted. If that window had
+no surface it also emitted focusedChanged() on it, and stopping Lomiri
+while an app was still starting could crash there.
+
+Clear the focus while the window still exists.
+---
+ plugins/WindowManager/TopLevelWindowModel.cpp |  4 +++-
+ .../WindowManager/tst_TopLevelWindowModel.cpp | 20 +++++++++++++++++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/plugins/WindowManager/TopLevelWindowModel.cpp b/plugins/WindowManager/TopLevelWindowModel.cpp
+index c5eef97aa..f272aff09 100644
+--- a/plugins/WindowManager/TopLevelWindowModel.cpp
++++ b/plugins/WindowManager/TopLevelWindowModel.cpp
+@@ -946,13 +946,15 @@ void TopLevelWindowModel::clear()
+ {
+     DEBUG_MSG << "()";
+ 
++    // While the focused window still exists, as this tells it that it lost focus
++    setFocusedWindow(nullptr);
++
+     while(m_windowModel.count() > 0) {
+         ModelEntry entry = m_windowModel.takeAt(0);
+         disconnect(entry.window, 0, this, 0);
+         delete entry.window;
+     }
+     m_allSurfaces.clear();
+-    setFocusedWindow(nullptr);
+     m_focusedWindowCleared = false;
+     m_previousWindow = nullptr;
+ }
+diff --git a/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp b/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp
+index e09fe82cb..fcf736c83 100644
+--- a/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp
++++ b/tests/plugins/WindowManager/tst_TopLevelWindowModel.cpp
+@@ -45,6 +45,7 @@ private Q_SLOTS:
+     void rootFocusInhibit();
+     void closeAllWindowsWhileAppsAreStarting();
+     void closeAllWindowsWithoutWindows();
++    void clearFocusedWindowWithoutSurface();
+ 
+ private:
+     Workspace* workspace{nullptr};
+@@ -232,6 +233,25 @@ void tst_TopLevelWindowModel::closeAllWindowsWithoutWindows()
+     QCOMPARE(closedAllWindowsSpy.count(), 1);
+ }
+ 
++// As when the shell shuts down while an app is still starting
++void tst_TopLevelWindowModel::clearFocusedWindowWithoutSurface()
++{
++    applicationManager->startApplication(QStringLiteral("hello-world"), QStringList());
++    QPointer<Window> window = topLevelWindowModel->windowAt(0);
++    QVERIFY(window);
++    QCOMPARE(topLevelWindowModel->focusedWindow(), window.data());
++    QVERIFY(window->focused());
++
++    // Whoever listens to the window has to hear about it while it still exists
++    QSignalSpy windowFocusSpy(window.data(), &Window::focusedChanged);
++    WindowManagerObjects::instance()->setSurfaceManager(nullptr);
++
++    QCOMPARE(windowFocusSpy.count(), 1);
++    QVERIFY(!window);
++    QCOMPARE(topLevelWindowModel->rowCount(), 0);
++    QCOMPARE(topLevelWindowModel->focusedWindow(), nullptr);
++}
++
+ QTEST_MAIN(tst_TopLevelWindowModel)
+ 
+ #include "tst_TopLevelWindowModel.moc"
+-- 
+2.55.0.windows.4
+

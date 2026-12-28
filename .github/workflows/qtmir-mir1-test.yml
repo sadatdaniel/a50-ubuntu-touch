@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-26.04-arm
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,10 +40,7 @@ jobs:
               bash scripts/experiments/build-lomiri-window-state-package.sh "$RUNNER_TEMP/package-build" --upstream-recents
               mv lomiri-test lomiri-recents-test
               ;;
-            lomiri-restart)
-              bash scripts/experiments/build-lomiri-window-state-package.sh "$RUNNER_TEMP/package-build" --restart-safe
-              mv lomiri-test lomiri-restart-test
-              ;;
+            lomiri-restart) bash scripts/experiments/build-lomiri-restart-package.sh "$RUNNER_TEMP/package-build" ;;
             waydroid) bash scripts/experiments/build-waydroid-single-instance-package.sh "$RUNNER_TEMP/package-build" ;;
             *) exit 2 ;;
           esac
