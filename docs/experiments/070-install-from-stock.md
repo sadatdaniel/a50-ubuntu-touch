@@ -223,11 +223,12 @@ all three. The old installation happened to be saved for `swlan0`, so this staye
 **Built 28 December, not published, not on a phone yet:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta6.zip`, 1309233473 bytes,
 `2793aab8c3dd49aa789ff00d4cdfabdbd8b0c1c3b67316fa5734d61c55340e1f`; system image `493aa404…`, `build_number` 10, from `cd6105f`.
 Same 1657 packages, kernel and `dtb` as beta 5. New: only `wlan0` for NetworkManager, the sleep helper on `wlan0`, notch width of the
-opened panel. File system and `dpkg --audit` clean, `ldd -r` on Lomiri clean, our files as committed.
+opened panel. File system and `dpkg --audit` clean, `ldd -r` on Lomiri clean, our files as committed,
+full install with TWRP 3.7.1's tools on test partitions passed. Copied to the phone (`a50-next/beta6.zip`, hash checked).
 
 ## Next
 
-0. Beta 6 with the Wi-Fi fix: clean install again, then Wi-Fi, sound, camera, Waydroid, hotspot, sleep.
+0. Beta 6 over beta 5, without erasing: forget the Wi-Fi network and add it again (same path as on a new phone), panel, hotspot, sleep.
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
