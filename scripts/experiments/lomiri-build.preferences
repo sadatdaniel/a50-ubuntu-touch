@@ -74,3 +74,8 @@ Pin-Priority: 1001
 Package: src:qtmir:any
 Pin: version 0.8.0+0~20261220052033.100+ubports26.04.1~1.gbpfba8eb
 Pin-Priority: 1001
+
+Explanation: libmiral has its own version number, so the src:mir pin does not cover it.
+Package: libmiral-dev libmiral7
+Pin: version 5.8.0.2.28.0-2ubports1+0~20261204110358.8+ubports26.04.1~1.gbpfb986c
+Pin-Priority: 1001
