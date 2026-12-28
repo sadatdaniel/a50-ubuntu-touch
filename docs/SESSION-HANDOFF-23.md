@@ -21,7 +21,8 @@ UBports recovery (`b2c75255…`) back first. The clean install is open. Known is
 [069](experiments/069-beta-zip.md). **Before publishing:** the phone was never reset to Samsung's firmware and its `/data` is not fresh, so installing from stock is unproven:
 [070](experiments/070-install-from-stock.md). Since beta 3 the zip brings its own `dtb`, stops two Knox services and refuses other
 ROMs' vendor; beta 4 adds the zram swap that used to come from Mint's `vendor` files; beta 5 adds UBports' open fix for Restart and Power off.
-Our own `vbmeta.img` is on the phone since 28 December and works.
+Our own `vbmeta.img` is on the phone since 28 December and works. **Clean install of beta 5
+the same day: works except Wi-Fi**, saved for the wrong device (`p2p0`); fixed in the overlay, not in a zip yet.
 Next: the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
 

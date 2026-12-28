@@ -28,7 +28,7 @@ developed with the help of AI (Claude)** and tested by hand on one phone.
 | Feature | State |
 |---|---|
 | Start, display, touch, Restart, Power off | works |
-| Wi-Fi | works |
+| Wi-Fi | works; hotspot only while not connected to a Wi-Fi network |
 | Sound: speaker, microphone | works |
 | Camera: photo, video | works; sound in videos is dull (a limit of Ubuntu Touch's camera, all devices) |
 | Sleep, alarm from sleep | works |

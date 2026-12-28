@@ -179,8 +179,29 @@ does not always fail. No matching upstream report found. If it returns: note the
 `twrp-3.7.0_11-0-a505f.img` from twrp.me, 47757312 bytes, `352bb21e…`, equal to the checksum published there. With its own tools, off the phone:
 all 14 installer checks pass, and beta 5 installs completely on test partitions. It has not been started on the phone.
 
+## Clean install of beta 5, 28 December, owner present
+
+The owner followed the README: Wipe, Format Data, Reboot Recovery, `adb push`, Install, Reboot System. `/data` was new ext4; `vendor`
+(`0916aeff…`), `dtb` and our `vbmeta` as before. Setup wizard finished, no crash, no failed unit, swap on, own machine ID.
+
+**Wi-Fi: FAIL.** The network menu saved the owner's network with `connection.interface-name=p2p0`, the Wi-Fi Direct device, and
+NetworkManager reported `ssid-not-found` again and again. NetworkManager manages `p2p0`, `swlan0` and `wlan0` alike, and the menu shows
+all three. The old installation happened to be saved for `swlan0`, so this stayed hidden: only a clean install shows it.
+
+- **Convention:** the Galaxy Z Fold3 and S7 ports ship `90-swlan0-p2p0-unmanaged.conf`, so only `wlan0` is left. Taken over with one
+  difference: as a `[device]` section with `managed=0`, which NetworkManager's manual calls the better choice, because
+  `keyfile.unmanaged-devices` would replace Ubuntu's own list. NetworkManager 1.54.3 on Ubuntu 26.04 reads both as intended.
+- **Needed with it:** `a50-wifi-power.py` prepared the driver for sleep through `swlan0` and does nothing when that is off. It now uses
+  `wlan0`; the driver applies the command to all its devices (`slsi_set_host_suspend_mode`).
+- **Cost:** hotspot and Wi-Fi client can no longer run at the same time ([016](016-hotspot-netplan.md)), as on the S7 port.
+- **Not on the phone yet.** A network saved for `p2p0` or `swlan0` has to be forgotten and added again. To check: Wi-Fi after a clean
+  install, hotspot, sleep.
+
+Only Settings and the browser were opened, so sound and camera are not checked on the clean install.
+
 ## Next
 
+0. Beta 6 with the Wi-Fi fix: clean install again, then Wi-Fi, sound, camera, Waydroid, hotspot, sleep.
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 

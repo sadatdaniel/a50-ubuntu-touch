@@ -14,7 +14,7 @@ if ctypes.sizeof(ctypes.c_void_p) != 8:
 
 # Never enable a disabled radio; NetworkManager owns interface state.
 try:
-    flags = int(Path("/sys/class/net/swlan0/flags").read_text().strip(), 16)
+    flags = int(Path("/sys/class/net/wlan0/flags").read_text().strip(), 16)
 except FileNotFoundError:
     raise SystemExit(0)
 if not flags & 1:  # IFF_UP
@@ -29,6 +29,6 @@ class Command(ctypes.Structure):
 # Samsung android_wifi_priv_cmd and arm64 struct ifreq, as in scsc/ioctl.h.
 payload = ctypes.create_string_buffer(("SETSUSPENDMODE " + sys.argv[1]).encode())
 command = Command(ctypes.addressof(payload), 0, ctypes.sizeof(payload))
-request = struct.pack("16sQ16x", b"swlan0", ctypes.addressof(command))
+request = struct.pack("16sQ16x", b"wlan0", ctypes.addressof(command))
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
     fcntl.ioctl(sock.fileno(), 0x89f2, request)
