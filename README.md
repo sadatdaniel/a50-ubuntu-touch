@@ -59,8 +59,8 @@ tried, and the US carrier variants may not permit an unlocked bootloader at all.
 
 ## Before you install
 
-> **Not proven from stock yet.** The only test phone came from another ROM and its `vendor`, `dtb` and
-> `vbmeta` partitions were changed. The steps below are the planned route, not a tested one:
+> **Not proven from stock yet.** The only test phone came from another ROM. It now runs with Samsung's
+> original `vendor`, but its `vbmeta` was changed and it was never reset to stock. The steps below are the planned route, not a tested one:
 > [070](docs/experiments/070-install-from-stock.md).
 
 You will lose everything on the phone. Back it up first.

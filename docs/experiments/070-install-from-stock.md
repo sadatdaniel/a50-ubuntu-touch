@@ -88,8 +88,8 @@ Android. The Galaxy Z Fold3 port ships an fstab with a `zram0` line for the same
 an earlier start, so it is not related to `vendor`.
 
 The phone now has beta 3 and Samsung's `vendor`. Way back: `before-beta3/{vendor,dtb,boot}.img` in the phone's
-`a50-next` folder (`vendor` `48f5e9bf…`, also on the owner's PC), then beta 2. Not tested yet with this `vendor`:
-camera, sound by ear, video, Waydroid, sleep. Not covered by it: Samsung's `dtbo`/`vbmeta` state after Odin, a fresh `/data`.
+`a50-next` folder (`vendor` `48f5e9bf…`, also on the owner's PC), then beta 2. On 28 December the owner was asked to try
+sound, photo, video and Waydroid with this `vendor` and reports that all works. Not covered by it: Samsung's `dtbo`/`vbmeta` state after Odin, a fresh `/data`.
 
 ## Beta 4: swap without Mint's `vendor`
 
@@ -101,14 +101,19 @@ camera, sound by ear, video, Waydroid, sleep. Not covered by it: Samsung's `dtbo
 - Ubuntu Touch's `zram-touch.service` cannot do it: it requires `android-lxc-config.service`, but the unit is called
   `lxc-android-config.service`, so it never starts. Upstream typo, draft 14 in [upstream-drafts](../upstream-drafts.md).
 - Checked off the phone: the script and the mount hook run on Samsung's real CWA2 files; only the intended lines differ.
-- **Built 27 December, not on a phone yet, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta4.zip`,
+- **Built 27 December, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-27-beta4.zip`,
   1298901235 bytes, `c3b4fdaadc10f8f8900eae4a1a76035f9f053f3cc4a8c2514b120f6ad1d2c3b1`; system image `c6e994b9…`,
   `build_number` 8, from `de9b3d4`, otherwise the same inputs as beta 3. `dpkg --audit` and `ldd -r` on Lomiri clean; full
   install with TWRP's own tools on test partitions passed.
 
+**On the phone, 28 December, owner present:** dry run passed; installed over beta 3 with TWRP, no formatting, `vendor`
+left alone; `system`, `dtb`, `boot` read back equal and `vendor` unchanged. Back after 30 s, no failed unit, no crash.
+**Swap works:** `/dev/block/zram0`, 2883580 KiB, lz4, on with Samsung's original `vendor`. Two minutes after
+the start, with Waydroid and the YouTube app open, 573 MiB were in it, held in 168 MB of memory; 1.3 GB still available, no
+service crash, no out-of-memory kill. Long use on beta 4 is not tested yet. Way back: `beta3.zip` in the phone's `a50-next` folder.
+
 ## Next
 
-0. Beta 4 on the phone with Samsung's `vendor`: `swapon --show` must list `zram0`.
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
 2. **Test on the phone, owner present and with their OK:** real stock firmware with Odin, then the guide word for word.
    This erases the phone and replaces the test phone's changed partitions.

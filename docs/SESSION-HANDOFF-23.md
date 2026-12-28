@@ -15,13 +15,12 @@ Samsung vendor stays intact. Fingerprint is closed by the owner
 [the plan](official-port-plan.md#on-hold-ubports-ai-policy-checked-27-december-2026). Until
 then: stability work and the TWRP zip.
 
-**On the phone since 27 December 13:00:** beta 2 of the TWRP zip (`build_number` 6, daily of
-23 December, kernel `c8693ff4…`) and **TWRP on the recovery partition**, so OTA updates need the
-UBports recovery (`b2c75255…`) back first. Two hours of use passed; the clean install is open. Known issue: dull sound in videos, upstream. Tests and way back:
-[069](experiments/069-beta-zip.md). **Before publishing:** the test phone's `vendor`, `dtb` and `vbmeta` are not Samsung's originals, so installing from stock is unproven:
-[070](experiments/070-install-from-stock.md). **Beta 3** (own `dtb`, two Knox services off, refuses other
-ROMs' vendor) is on the phone since 27 December 22:21, together with Samsung's original `vendor`: it starts and runs, but
-has no zram swap, which came from Mint's `vendor` files. Beta 4 brings it (built, not installed yet). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
+**On the phone since 28 December:** beta 4 of the TWRP zip (`build_number` 8, daily of
+23 December, kernel `c8693ff4…`), Samsung's original `vendor` and **TWRP on the recovery partition**, so OTA updates need the
+UBports recovery (`b2c75255…`) back first. The clean install is open. Known issue: dull sound in videos, upstream. Tests and way back:
+[069](experiments/069-beta-zip.md). **Before publishing:** the test phone's `vbmeta` is not Samsung's original and its `/data` is not fresh, so installing from stock is unproven:
+[070](experiments/070-install-from-stock.md). Since beta 3 the zip brings its own `dtb`, stops two Knox services and refuses other
+ROMs' vendor; beta 4 adds the zram swap that used to come from Mint's `vendor` files. Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
 
 ## Phone, 23 December
