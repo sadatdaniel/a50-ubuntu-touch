@@ -249,8 +249,8 @@ checklist item fail.
 
 With a SIM and an SD card inserted.
 
-**The SIM is in slot 2.** `/ril_1` has it (`Present = true`, IMSI `262012041705080`,
-ICCID `894902…`); `/ril_0` is empty. Both modems exist and are powered, so the
+**The SIM is in slot 2.** `/ril_1` has it (`Present = true`,
+MCC 262 / MNC 01); `/ril_0` is empty. Both modems exist and are powered, so the
 port's dual-SIM configuration is right - there is simply one card. "Switch
 preferred SIM" cannot be tested until there are two.
 

@@ -235,6 +235,9 @@ Open, owner: forget the Wi-Fi network and add it again, panel, sleep, hotspot.
 register: `Status` `denied`, and a network scan lists two of the three German networks as `forbidden`, one as `available`. It is a foreign
 prepaid card, and its provider says roaming must be enabled first. So most likely the card, not proven: the modem gives no reason code. An
 older build registered a German card on LTE ([status](../status.md)). To check: this card in another phone, a German card in this one.
+The owner expected another, German card; the country codes of the card in the phone are not German, so the German one is still to be tested.
+**New, open:** a network scan (`NetworkRegistration.Scan`) returned its list, then `ofonod` aborted (`dbus_message_new_method_return` with
+no message, called from `binderplugin.so`); systemd restarted it at once. Seen once. Choosing the operator by hand in Settings may do the same.
 **Touch freeze:** only the one of 28 December 18:32 on beta 5 is in the logs; not seen again on beta 6 so far.
 
 ## Next
