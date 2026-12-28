@@ -200,6 +200,20 @@ all three. The old installation happened to be saved for `swlan0`, so this staye
 
 Only Settings and the browser were opened, so sound and camera are not checked on the clean install.
 
+### Seen on the clean install the same evening, open
+
+- **Touch stuck once, 18:32:51.** The keyboard was up and took key presses, nothing else reacted to touch. Lomiri was the same process, idle,
+  with no crash; the touchscreen sent normal events. The only hint: `MirSurfaceItem(maliit-server) - Got a QEvent::TouchBegin while
+  there's still an active/unfinished touch sequence`, 14 s after unlocking. It ended at about 18:35:40: `maliit-server` was restarted over
+  adb and the owner pulled down the panel; which of the two helped is unknown. No matching upstream report found. If it returns: pull down
+  the panel first, and look for that line.
+- **`avahi-daemon` fails** (`socket() failed: Permission denied`), started 18:27:44 by a change in Settings. The kernel has
+  `CONFIG_ANDROID_PARANOID_NETWORK=y` and `avahi` is not in `android_net`; Ubuntu Touch adds `systemd-resolve` and
+  `systemd-timesync` to it. Affects finding the phone by name on the local network only.
+- **Large gap in the opened panel.** Items are at least 210 px wide (`units.gu(10)`); our `DisplayCutoutsExpanded` leaves 400 px beside the
+  notch, so only one fits. The guide's sample (same width and grid unit) has `460 0 160 147`, which leaves 420 px, two items. The note
+  in [display-cutout.md](../display-cutout.md) that this is an upstream limit is wrong for this gap. To be tried on the phone, then changed for beta 6.
+
 ## Next
 
 0. Beta 6 with the Wi-Fi fix: clean install again, then Wi-Fi, sound, camera, Waydroid, hotspot, sleep.
