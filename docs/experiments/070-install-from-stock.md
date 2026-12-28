@@ -174,10 +174,14 @@ does not always fail. No matching upstream report found. If it returns: note the
 - README rewritten in the format of the official ports (Galaxy S10, Moto G52, OnePlus 9, Lenovo M10). Its install steps are what
   the test below must follow word for word.
 
+## TWRP 3.7.0, the build people can still download, 28 December
+
+`twrp-3.7.0_11-0-a505f.img` from twrp.me, 47757312 bytes, `352bb21e…`, equal to the checksum published there. With its own tools, off the phone:
+all 14 installer checks pass, and beta 5 installs completely on test partitions. It has not been started on the phone.
+
 ## Next
 
-1. Off the phone: run `test-installer.sh` with TWRP 3.7.0_11-0-a505f, the build people can still download.
-2. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
+1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
-Until step 2 passes, the zip must not be published as installable from stock.
+Until step 1 passes, the zip must not be published as installable from stock.
