@@ -203,7 +203,7 @@ all three. The old installation happened to be saved for `swlan0`, so this staye
 
 ### Seen on the clean install the same evening, open
 
-- **Touch stuck once, 18:32:51.** The keyboard was up and took key presses, nothing else reacted to touch. Lomiri was the same process, idle,
+- **Touch stuck once, 18:32:51 (explained [below](#touch-freeze-found-and-explained-29-december)).** The keyboard was up and took key presses, nothing else reacted to touch. Lomiri was the same process, idle,
   with no crash; the touchscreen sent normal events. The only hint: `MirSurfaceItem(maliit-server) - Got a QEvent::TouchBegin while
   there's still an active/unfinished touch sequence`, 14 s after unlocking. It ended at about 18:35:40: `maliit-server` was restarted over
   adb and the owner pulled down the panel; which of the two helped is unknown. No matching upstream report found. If it returns: pull down
@@ -231,14 +231,27 @@ full install with TWRP 3.7.1's tools on test partitions passed.
 unmanaged from the start. Failed: only `avahi-daemon` (service and socket), as before. Way back: the beta 5 zip on the owner's PC.
 Open, owner: forget the Wi-Fi network and add it again, panel, sleep, hotspot.
 
-**SIM on beta 6, 29 December:** a card in slot 2 is read (present, no PIN), also after being taken out and put back while running. It does not
-register: `Status` `denied`, and a network scan lists two of the three German networks as `forbidden`, one as `available`. It is a foreign
-prepaid card, and its provider says roaming must be enabled first. So most likely the card, not proven: the modem gives no reason code. An
-older build registered a German card on LTE ([status](../status.md)). To check: this card in another phone, a German card in this one.
-The owner expected another, German card; the country codes of the card in the phone are not German, so the German one is still to be tested.
+**SIM on beta 6, 29 December: PASS for the German card.** Read in slot 1, registered on LTE, mobile data connected; calls, SMS and data without Wi-Fi
+not tested yet. A foreign prepaid card is read in both slots, also after swapping while running, but the networks refuse it (`denied`); its
+provider says roaming must be enabled first.
 **New, open:** a network scan (`NetworkRegistration.Scan`) returned its list, then `ofonod` aborted (`dbus_message_new_method_return` with
 no message, called from `binderplugin.so`); systemd restarted it at once. Seen once. Choosing the operator by hand in Settings may do the same.
-**Touch freeze:** only the one of 28 December 18:32 on beta 5 is in the logs; not seen again on beta 6 so far.
+### Touch freeze: found and explained, 29 December
+
+It came back on beta 6 and was examined live. **Cause:** the touch driver (`mss100`) kept one finger as pressed (slot 2, unchanged for
+over five minutes, nobody touching). Mir's `SurfaceInputDispatcher::dispatch_touch` starts a gesture only when all fingers in the event are new, so
+the system compositor dropped every tap: 41 taps arrived there, Lomiri got none. Lomiri was idle and healthy. The freeze of
+28 December fits, but was not examined this way. Why the driver missed the release is not known.
+
+- **Why it stayed:** the driver releases all fingers when its input device is closed (`mms_input_close`). LineageOS does that on Samsung
+  phones with the display ([Power.cpp](https://github.com/LineageOS/android_hardware_samsung/blob/lineage-18.1/hidl/power/Power.cpp), `sec_touchscreen`/`enabled`).
+  Our port never did: `enabled` stayed 1 with the display off, and so did the finger. None of nine official Samsung ports does it either.
+- **Proof:** writing 0 and then 1 to `/sys/class/sec/tsp/input/enabled` released the finger, touch worked again at once.
+- **Fix:** repowerd's documented hooks ([Repowerd](https://docs.ubports.com/en/latest/porting/configure_test_fix/device_info/Repowerd.html)):
+  `RepowerdScriptPerfBoostScreenOff` writes 0, `Sustained` and `Interactive` write 1. Every way of turning the display on runs `Interactive`;
+  the kernel ignores a repeated 1. The proximity sensor is a separate chip (STK3031), so calls should not be affected.
+  **In the overlay, not tested through the hooks and not in a zip yet.**
+- **If it happens on beta 6:** four or five fingers on the screen at once may release it (not tried); otherwise restart.
 
 ## Next
 

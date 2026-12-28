@@ -56,7 +56,10 @@ a50:
   # Prepare before the HIDL wake lock is released; restore when leaving suspend.
   # Requires the aa12 SCSC PM notifier; see experiments/029-wifi-overlay.md.
   RepowerdScriptPerfBoostLowPower: /usr/bin/timeout 8 /usr/bin/python3 /usr/local/bin/a50-wifi-power.py 1
-  RepowerdScriptPerfBoostSustained: /usr/bin/timeout 8 /usr/bin/python3 /usr/local/bin/a50-wifi-power.py 0
-  RepowerdScriptPerfBoostInteractive: /usr/bin/timeout 8 /usr/bin/python3 /usr/local/bin/a50-wifi-power.py 0
+  # Switch the touchscreen off with the display, as LineageOS does on Samsung phones. The driver then
+  # releases every finger; without it one missed release blocks all touch (experiments/070).
+  RepowerdScriptPerfBoostScreenOff: echo 0 > /sys/class/sec/tsp/input/enabled
+  RepowerdScriptPerfBoostSustained: echo 1 > /sys/class/sec/tsp/input/enabled; /usr/bin/timeout 8 /usr/bin/python3 /usr/local/bin/a50-wifi-power.py 0
+  RepowerdScriptPerfBoostInteractive: echo 1 > /sys/class/sec/tsp/input/enabled; /usr/bin/timeout 8 /usr/bin/python3 /usr/local/bin/a50-wifi-power.py 0
   # Preserve the working legacy HAL routing through upstream DeviceInfo hooks.
   PulseaudioModulesDroid_ExtraCardArgs: use_legacy_stream_set_parameters=true
