@@ -132,13 +132,15 @@ does not always fail. No matching upstream report found. If it returns: note the
   [run 52291280173](https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173). **Drop it when the official rootfs has it.**
 - UBports' tests for the two changed parts pass (9 and 5, incl. `closeAllWindowsWhileAppsAreStarting`); the full suite was not run.
   Against the official packages: same files, modes, dependencies and QML; programs rebuilt, PNGs compressed differently with equal pixels.
-- **Built 28 December, not on a phone yet, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta5.zip`, 1309105223
+- **Built 28 December, not published:** `ubuntu-touch-a50-26.04-1.x-2026-12-28-beta5.zip`, 1309105223
   bytes, `4674e55189144b1245d937d88bd5a28fb8a04c0a61e663dc0924aa5d3edbe13a`; system image `0a8bbd09…`, `build_number` 9,
   from `08e99fd`. Package list differs from beta 4 only in the four Lomiri packages. `dpkg --audit` and `ldd -r` clean; full install with
   TWRP's own tools on test partitions passed.
 - **Others can rebuild it:** with the owner's OK the four packages and an updated `SHA256SUMS` were added to release `inputs-20261223`
   on 28 December; downloaded again, all four match the lock. The whole `fetch-release-inputs.sh` was not run again.
-- The zip is copied to the phone (`a50-next/beta5.zip`, hash checked), next to `beta4.zip` as the way back.
+- **Installed on 28 December, owner present:** dry run and TWRP install passed (99 s); system, dtb and boot read back equal, vendor
+  unchanged; back after 29 s, 0 failed units, swap on. **Restart and Power off with open apps: owner test pending.** Way back:
+  `a50-next/beta4.zip` on the phone.
 
 ## Next
 
