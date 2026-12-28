@@ -139,8 +139,13 @@ does not always fail. No matching upstream report found. If it returns: note the
 - **Others can rebuild it:** with the owner's OK the four packages and an updated `SHA256SUMS` were added to release `inputs-20261223`
   on 28 December; downloaded again, all four match the lock. The whole `fetch-release-inputs.sh` was not run again.
 - **Installed on 28 December, owner present:** dry run and TWRP install passed (99 s); system, dtb and boot read back equal, vendor
-  unchanged; back after 29 s, 0 failed units, swap on. **Restart and Power off with open apps: owner test pending.** Way back:
-  `a50-next/beta4.zip` on the phone.
+  unchanged; back after 29 s, 0 failed units, swap on. Way back: `a50-next/beta4.zip` on the phone.
+- **First button test, 28 December: Restart and Power off both worked, but no app was open**, so the fix is not proven yet. The log shows
+  11 s and 1 s between unlocking and the power key, only the four system connections to Lomiri
+  (`connection_is_allowed`; an open app adds one) and no `lomiri-app-launch--application-…` service being stopped. Beta 4 also restarted
+  correctly that day with only Waydroid open, so the test needs **several** apps. Still pending.
+- Seen while closing, on beta 4 too: `nuntium` (MMS service) crashes, and Lomiri can end with ABRT after "The system will reboot now". Harmless there.
+- The short start 14 s after Power off with the cable in fits UT's charging mode (`charger.target`); the next start had reset reason 7.
 
 ## Next
 
