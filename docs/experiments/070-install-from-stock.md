@@ -112,6 +112,15 @@ left alone; `system`, `dtb`, `boot` read back equal and `vendor` unchanged. Back
 the start, with Waydroid and the YouTube app open, 573 MiB were in it, held in 168 MB of memory; 1.3 GB still available, no
 service crash, no out-of-memory kill. Long use on beta 4 is not tested yet. Way back: `beta3.zip` in the phone's `a50-next` folder.
 
+**Open: Waydroid stayed on the loading screen once**, opened 67 s after the first start of beta 4. Android itself was
+running (ready after 31 s, launcher up, network fine, no memory pressure), and its display service had connected to
+Lomiri (`SessionAuthorizer::connection_is_allowed`), but no window followed. In the good starts Lomiri logs
+`Surface::set_keymap` right after that line (0.04 to 0.2 s); here it never came, so Lomiri kept showing its splash.
+`waydroid session stop` and opening it again worked, with the same swap and the YouTube web app still open. The other two starts
+in the journal (27 December 14:31, 28 December 10:14) were good. Cause unknown; it looks like a timing problem between
+Waydroid's display service and Lomiri. Not shown to come from beta 4: its only change is the swap, but one start each
+proves nothing. No matching upstream report found. If it returns: note the time since boot and look for the two log lines.
+
 ## Next
 
 1. vbmeta: find a file users may download that is not Samsung firmware (`avbtool`, as LineageOS does).
