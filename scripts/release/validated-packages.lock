@@ -1,6 +1,11 @@
 # Packages the A50 still carries on the official 26.04 rootfs of 23 December 2026 (v532).
 # The other 18 of the October cohort are obsolete there; see docs/official-port-plan.md.
 # tar: LP #2166326 (openat2 on kernel 4.14). waydroid: single-instance launcher + fd leak (experiment 062).
+# lomiri: UBports' open fix for Restart/Power off, lomiri!387 (drop it when the official rootfs has it).
 # package	version	architecture	sha256	origin
+lomiri	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	all	4707b73cd2a9bee55e375169a6c9b35a9f4477f60fe064ff5cb8da5fc7bd935b	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
+lomiri-common	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	all	e46af4c4dab3ab7312abd73e6faf2d225cccf0e6b0a78d804ddb942038479f9f	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
+lomiri-greeter	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	all	66973af85b576b5efe1394b23a556a17da44475132c3dce49a4c7e801dc0d30e	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
+lomiri-qt5-mir2	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	arm64	8bdfd8e39f0d39d32fc62fa050982c299d2578af8f109800db3ba43fc2cc2ea0	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
 tar	1.35+dfsg-4ubuntu0.5+a50openat2.1	arm64	aaf1947562d78f3bcabfcff40625ea481a970f3da7d68a172c4ebf2ff4bfd337	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/51361059288
 waydroid	1.6.3-0ubports1~20260917185450.14~7ebfea8+ubports26.04.1+a50singleinstance.2+fdclose.1	all	2817960d837e7ebca32009736a66fe7bece0fcdedc268676aa39a98aa73ea737	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/39029981210
