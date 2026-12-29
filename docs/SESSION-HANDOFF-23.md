@@ -23,7 +23,7 @@ UBports recovery (`b2c75255…`) back first. Known issue: dull sound in videos, 
 ROMs' vendor; beta 4 adds the zram swap that used to come from Mint's `vendor` files; beta 5 adds UBports' open fix for Restart and Power off.
 Our own `vbmeta.img` is on the phone since 28 December and works. **Clean install of beta 5
 the same day: works except Wi-Fi**, saved for the wrong device (`p2p0`); fixed in beta 6, installed over it the same evening.
-For beta 7 (not built, needs the owner's OK): touchscreen off with the display (tested), Waydroid notifications and Waydroid sound (both tested); details and the
+For beta 7 (not built, needs the owner's OK): touchscreen off with the display (tested), Waydroid notifications and Waydroid sound (both tested), message field above the keyboard (Messaging package, waits for the OK); details and the
 wrong charging time: "Reported by the owner on beta 6" in 070.
 Next: the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.

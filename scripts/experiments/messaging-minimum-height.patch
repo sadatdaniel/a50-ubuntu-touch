@@ -1,0 +1,12 @@
+--- a/src/messagingapplication.cpp
++++ b/src/messagingapplication.cpp
+@@ -165,7 +165,8 @@ bool MessagingApplication::setup()
+     m_view = new QQuickView();
+     QObject::connect(m_view, SIGNAL(statusChanged(QQuickView::Status)), this, SLOT(onViewStatusChanged(QQuickView::Status)));
+     QObject::connect(m_view->engine(), SIGNAL(quit()), SLOT(quit()));
+-    m_view->setMinimumSize(QSize(300, 600));
++    // Scaled units on Wayland: 600 kept Lomiri from fitting the window above the keyboard on a phone.
++    m_view->setMinimumSize(QSize(300, 160));
+     m_view->setResizeMode(QQuickView::SizeRootObjectToView);
+     m_view->setTitle("Messaging");
+     m_view->rootContext()->setContextProperty("application", this);
