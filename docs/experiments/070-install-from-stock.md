@@ -250,7 +250,7 @@ the system compositor dropped every tap: 41 taps arrived there, Lomiri got none.
 - **Fix:** repowerd's documented hooks ([Repowerd](https://docs.ubports.com/en/latest/porting/configure_test_fix/device_info/Repowerd.html)):
   `RepowerdScriptPerfBoostScreenOff` writes 0, `Sustained` and `Interactive` write 1. Every way of turning the display on runs `Interactive`;
   the kernel ignores a repeated 1. The proximity sensor is a separate chip (STK3031), so calls should not be affected.
-  **In the overlay, not tested through the hooks and not in a zip yet.**
+  **In the overlay; tested through the hooks on 29 December (below), not in a zip yet.**
 - **If it happens on beta 6:** four or five fingers on the screen at once may release it (not tried); otherwise restart.
 
 ### Reported by the owner on beta 6, 29 December
@@ -279,8 +279,11 @@ PulseAudio setting, and the library in the vendor image knows it. A copy of the 
 **Trial in Waydroid at 16:55:** Reels clean from the start (owner), 8 streams and 0 dropouts in the first minute; the same use shortly before had 187
 restarts in two minutes. Shipped as `a50-waydroid-audio.conf` (tmpfiles, recreated at every boot; `waydroid init` leaves that folder alone). Longer use: open.
 
-**Touch hooks: active on the phone since 16:25 (until the next restart).** The owner's first display on/off tests ran without them. A recorder
-(`/home/phablet/touchrec.py`, two hours) logs display, touchscreen and fingers; first entry: display off, touchscreen off in the same sample. Results: open.
+**Touch hooks: PASS on the phone, 17:12, not in a zip yet.** Recorded four times a second: 14 times display off, each time the touchscreen went off with it; it was
+on again every time the display came on, also when switched every second and after six minutes of sleep without the cable (296 of 367 s
+asleep). No finger stayed pressed with the display off. The owner also switched the display off with a finger on it. Before 16:25 the owner's tests ran without the
+hooks. Not tested: a call (display off at the ear and on again).
+**Mobile data with Wi-Fi off: PASS** (German card, LTE, default route `rmnet0`, page loaded). Waydroid sound: 12 streams, 0 dropouts so far.
 The load average of 16 is 16 Samsung kernel threads in uninterruptible sleep; the CPU was 89% idle.
 
 ## Next
