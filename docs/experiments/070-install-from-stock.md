@@ -255,25 +255,30 @@ the system compositor dropped every tap: 41 taps arrived there, Lomiri got none.
 
 ### Reported by the owner on beta 6, 29 December
 
-**Waydroid notifications stay until swiped away: cause found, fix built, not on the phone yet.** Lomiri regression of October 2026
-([lomiri-notifications!21](https://gitlab.com/ubports/development/core/lomiri-notifications/-/merge_requests/21)): it checks only that the `resident` hint is
-there, not its value. Waydroid always sends it, mostly as `false`. Measured on the phone with test notifications: no hint closes after 4.8 s;
-`resident=false` and `resident=true` are both still open after 14 s. The same check also keeps it open after tapping an action. Upstream `main` still
-has it (checked at 22a2f10); no issue or MR found. Fix: read the value, two lines plus a test,
-[patch](../../scripts/experiments/lomiri-notifications-resident.patch), built by `build-lomiri-notifications-package.sh`.
-Not covered: notifications Waydroid marks critical or really resident stay open, as intended.
+**Waydroid notifications stay until swiped away: cause found, trial ready.** Waydroid's Android side hard-codes `isResident = true` for every
+notification ([WayDroidService.java](https://github.com/waydroid/android_frameworks_waydroid/blob/lineage-20/services/java/id/waydro/server/WayDroidService.java)); four open
+ones on the phone carried it. Since October 2026 Lomiri never closes the bubble of a resident notification
+([lomiri-notifications!21](https://gitlab.com/ubports/development/core/lomiri-notifications/-/merge_requests/21)); before, the hint did nothing. The specification uses
+the hint for what happens after an action is invoked. Measured with Waydroid's own flags: closes after 4.8 s without `resident`, still open after 14 s with it.
+Planned fix (custom, needs the owner's OK): drop that one line from `notification_manager.py` in our Waydroid package; remove it again when Waydroid or Lomiri changes this.
+First idea, dropped: Lomiri also ignores the hint's value (`false` counts as `true`, in two places). True, but not the cause here. Patch, test and
+package build are in `cb6bdd3` for an upstream report.
 
 **Wrong "minutes until full" on the lock screen: cause found, not fixed.** The kernel reports `current_now` in mA; the kernel documentation and
 UPower expect µA. UPower discards the tiny value and guesses from the charge level: within 50 seconds it went from 8.3 hours to 33 minutes to
 24.9 hours, at a steady 1 A. The kernel's own estimate was 70 minutes. All eight other UBports Samsung ports whose `sec_battery.c` was read report mA
 too, so there is no ready-made fix. Correct place: `POWER_SUPPLY_PROP_CURRENT_NOW` and `_AVG` in `sec_battery.c`, times 1000 (needs a new kernel).
 
-**Crackling at the start of Waydroid videos, fine later: open.** Not measured yet; not compared with native apps yet. The same is reported on
-other phones ([waydroid#714](https://github.com/waydroid/waydroid/issues/714): bad at first, then fine, the audio stream appears and disappears meanwhile).
-A workaround from there is an `audio.rc` in Waydroid's overlay that sets `PULSE_LATENCY_MSEC`; try it only after a recording of the
-fault. PulseAudio's debug log is on until the next restart (`pacmd set-log-level 4`).
+**Crackling at the start of Waydroid sounds, fine later: cause found, trial ready.** PulseAudio's debug log during the fault: Waydroid's stream was opened 424
+times in under eight minutes, up to 5 times a second, almost every one after an underrun. Waydroid asks for a 21 ms buffer (1024 frames; its source intends 4 x 1024, but passes one
+period as buffer size, [audio_hw.c](https://github.com/waydroid/android_hardware_waydroid/blob/lineage-20/audio/audio_hw.c)); the droid sink takes 80 ms at a time. After an underrun
+the driver opens a new stream, which starts empty again. The newest vendor image offered is the installed one (2 April 2026).
+Known workaround ([waydroid#714](https://github.com/waydroid/waydroid/issues/714), SteamOS-Waydroid-Installer): `export PULSE_LATENCY_MSEC 50` in an `.rc` in Waydroid's overlay; documented
+PulseAudio setting, and the library in the vendor image knows it. A copy of the driver's write loop playing silence: without it 1-2 dropouts at the start, with 50, 100 or 200 none.
+That copy did not show the endless restarts, so only a trial in Waydroid counts.
 
-**Touch hooks: still not tested.** The test script was not run before the owner's display on/off tests, so those ran without the hooks (touch kept working).
+**Touch hooks: active on the phone since 16:25 (until the next restart).** The owner's first display on/off tests ran without them. A recorder
+(`/home/phablet/touchrec.py`, two hours) logs display, touchscreen and fingers; first entry: display off, touchscreen off in the same sample. Results: open.
 The load average of 16 is 16 Samsung kernel threads in uninterruptible sleep; the CPU was 89% idle.
 
 ## Next
