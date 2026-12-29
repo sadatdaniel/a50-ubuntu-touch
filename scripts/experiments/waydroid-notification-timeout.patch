@@ -1,0 +1,14 @@
+Lomiri never closes the bubble of a "resident" notification since October 2026
+(lomiri-notifications!21), and Waydroid's Android side marks all of them resident.
+Drop this patch when either side changes that.
+
+--- a/tools/services/notification_manager.py
++++ b/tools/services/notification_manager.py
+@@ -29,7 +29,6 @@
+         actions_flat = [s for action in actions for s in (action.id, action.label)]
+         hints = {
+             "desktop-entry": f"waydroid.{package_name}",
+-            "resident": dbus.types.Boolean(resident),
+             "transient": dbus.types.Boolean(transient),
+             "urgency": dbus.types.Byte(urgency),
+             "suppress-sound": dbus.types.Boolean(suppress_sound),
