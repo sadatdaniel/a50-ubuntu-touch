@@ -295,6 +295,7 @@ keyboard should be affected. No upstream report or fix found in a search of UBpo
 Not the cause: a busy app. An empty test page ended at 519 in all seven variants read, also when it was made slow. Only the empty new-message page was measured,
 with the phone locked and the display held on; a real conversation and sending are open.
 The dialer has the same 300 x 600 and the clock asks for 560; neither was reported or changed. Contacts does not have this pair of numbers.
+Package built ([run 52587504138](https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52587504138), sha256 `9ac3cd07…6b4e5`): apart from version and changelog only the program and a store screenshot differ from the installed one.
 [Patch](../../scripts/experiments/messaging-minimum-height.patch), [package build](../../scripts/experiments/build-messaging-package.sh). Remove it when UBports lowers the value.
 **Call:** made by the owner on beta 6; sound quality and the display at the ear not confirmed yet.
 
