@@ -299,6 +299,15 @@ Package built ([run 52587504138](https://github.com/sadatdaniel/a50-ubuntu-touch
 [Patch](../../scripts/experiments/messaging-minimum-height.patch), [package build](../../scripts/experiments/build-messaging-package.sh). Remove it when UBports lowers the value.
 **Call:** made by the owner on beta 6; sound quality and the display at the ear not confirmed yet.
 
+### Beta 7, 29 December: built and tested off the phone, not installed
+
+Commit `9887261`, `build_number` 11, `ubuntu-touch-a50-26.04-1.x-2026-12-29-beta7.zip`, sha256
+`bf8b3254970a86b37e3109c9d589ff697816e887ccb1cf4a7ca1ebcfaabc6b23`. Same kernel, GSI and rootfs as beta 6. New: touchscreen off with the display,
+Waydroid sound, Waydroid notifications, Messaging above the keyboard. Checked: all 7 locked packages and both overlay files in the image, zip
+undamaged, full install with TWRP 3.7.1's own tools on loop devices (`test-installer.sh`): PASS, every partition read back. Install over beta 6, no Format Data.
+**Way back:** the beta 6 zip `2793aab8…`, kept locally. The small-zip refusal tests were not repeated; the installer has not changed since beta 6.
+Building needs about 15 GB of free space on the PC: Docker's disk file grew by that much and filled the disk to 16 MB.
+
 ## Next
 
 0. Beta 6 is on the phone. Owner tests: forget the Wi-Fi network and add it again (same path as on a new phone), panel, hotspot, sleep.
