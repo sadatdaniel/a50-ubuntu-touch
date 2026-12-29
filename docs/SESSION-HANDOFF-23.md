@@ -15,7 +15,7 @@ Samsung vendor stays intact. Fingerprint is closed by the owner
 [the plan](official-port-plan.md#on-hold-ubports-ai-policy-checked-27-december-2026). Until
 then: stability work and the TWRP zip.
 
-**On the phone since 28 December:** beta 6 of the TWRP zip (`build_number` 10, daily of
+**On the phone since 29 December:** beta 7 of the TWRP zip (`build_number` 11, daily of
 23 December, kernel `c8693ff4…`), Samsung's original `vendor` and **TWRP on the recovery partition**, so OTA updates need the
 UBports recovery (`b2c75255…`) back first. Known issue: dull sound in videos, upstream. Tests and way back:
 [069](experiments/069-beta-zip.md). **Before publishing:** the phone was never reset to Samsung's firmware, so installing from stock is unproven:
@@ -23,7 +23,7 @@ UBports recovery (`b2c75255…`) back first. Known issue: dull sound in videos, 
 ROMs' vendor; beta 4 adds the zram swap that used to come from Mint's `vendor` files; beta 5 adds UBports' open fix for Restart and Power off.
 Our own `vbmeta.img` is on the phone since 28 December and works. **Clean install of beta 5
 the same day: works except Wi-Fi**, saved for the wrong device (`p2p0`); fixed in beta 6, installed over it the same evening.
-**Beta 7 is built and tested off the phone** (29 December, `bf8b3254…`, way back beta 6; installing needs a new OK): touchscreen off with the display (tested), Waydroid notifications and Waydroid sound (both tested), message field above the keyboard (Messaging package, tested as a copy); details and the
+**Beta 7 is on the phone since 29 December, 21:13** (`build_number` 11, `bf8b3254…`, way back beta 6): touchscreen off with the display (tested), Waydroid notifications and Waydroid sound (both tested), message field above the keyboard (Messaging package, tested as a copy); details and the
 wrong charging time: "Reported by the owner on beta 6" in 070.
 Next: the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
