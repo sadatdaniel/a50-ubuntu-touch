@@ -41,7 +41,7 @@ index 4ec26de..e48e91b 100644
 +
 +        NotificationDataList notifications = notificationsInterface->GetNotifications("my app");
 +        QCOMPARE(notifications.size(), 1);
-+        QCOMPARE(notifications.at(0).expireTimeout, quint32(resident ? -1 : 5000));
++        QCOMPARE(notifications.at(0).expireTimeout, resident ? -1 : 5000);
 +
 +        closeFirst(reply.value());
 +    }
