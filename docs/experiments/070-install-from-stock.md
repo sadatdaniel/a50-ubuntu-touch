@@ -292,7 +292,7 @@ Since November Lomiri shrinks the focused app to fit above the keyboard. The Mes
 from 2023 and unchanged in the newest upstream version; the browser uses 160. On this screen 519 of 859 units remain above the keyboard. Protocol log of the installed app: `set_min_size(300, 600)`, last size
 sent 600. A copy that differs only in this number (160): last size 519, equal to the top of the keyboard. Any phone with less than 600 units above the
 keyboard should be affected. No upstream report or fix found in a search of UBports' issues and merge requests.
-Not the cause: a busy app. An empty test page ended at 519 in all eight variants, also when it was made slow. Only the empty new-message page was measured,
+Not the cause: a busy app. An empty test page ended at 519 in all seven variants read, also when it was made slow. Only the empty new-message page was measured,
 with the phone locked and the display held on; a real conversation and sending are open.
 The dialer has the same 300 x 600 and the clock asks for 560; neither was reported or changed. Contacts does not have this pair of numbers.
 [Patch](../../scripts/experiments/messaging-minimum-height.patch), [package build](../../scripts/experiments/build-messaging-package.sh). Remove it when UBports lowers the value.
