@@ -286,14 +286,14 @@ hooks. Not tested: a call (display off at the ear and on again).
 **Mobile data with Wi-Fi off: PASS** (German card, LTE, default route `rmnet0`, page loaded). Waydroid sound: 12 streams, 0 dropouts so far.
 The load average of 16 is 16 Samsung kernel threads in uninterruptible sleep; the CPU was 89% idle.
 
-**Message field hidden behind the keyboard: cause found, fix measured with a changed copy of the app; not installed, custom, needs the owner's OK.**
+**Message field hidden behind the keyboard: fixed, tested by the owner with a changed copy of the app ("it works now"), package approved for beta 7. Custom.**
 Since November Lomiri shrinks the focused app to fit above the keyboard. The Messaging app forbids that: `setMinimumSize(QSize(300, 600))` in
 [messagingapplication.cpp](https://gitlab.com/ubports/development/core/lomiri-messaging-app/-/blob/a2d7a66b8a82ffd02f14bcf69a9960c2b85d90ec/src/messagingapplication.cpp#L168),
 from 2023 and unchanged in the newest upstream version; the browser uses 160. On this screen 519 of 859 units remain above the keyboard. Protocol log of the installed app: `set_min_size(300, 600)`, last size
 sent 600. A copy that differs only in this number (160): last size 519, equal to the top of the keyboard. Any phone with less than 600 units above the
 keyboard should be affected. No upstream report or fix found in a search of UBports' issues and merge requests.
 Not the cause: a busy app. An empty test page ended at 519 in all seven variants read, also when it was made slow. Only the empty new-message page was measured,
-with the phone locked and the display held on; a real conversation and sending are open.
+with the phone locked and the display held on; the owner then tried the copy by hand. Whether an SMS was sent was not stated.
 The dialer has the same 300 x 600 and the clock asks for 560; neither was reported or changed. Contacts does not have this pair of numbers.
 Package built ([run 52587504138](https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52587504138), sha256 `9ac3cd07…6b4e5`): apart from version and changelog only the program and a store screenshot differ from the installed one.
 [Patch](../../scripts/experiments/messaging-minimum-height.patch), [package build](../../scripts/experiments/build-messaging-package.sh). Remove it when UBports lowers the value.

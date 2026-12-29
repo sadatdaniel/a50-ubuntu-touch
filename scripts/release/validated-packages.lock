@@ -2,10 +2,12 @@
 # The other 18 of the October cohort are obsolete there; see docs/official-port-plan.md.
 # tar: LP #2166326 (openat2 on kernel 4.14). waydroid: single-instance launcher + fd leak (experiment 062), notification timeout (070).
 # lomiri: UBports' open fix for Restart/Power off, lomiri!387 (drop it when the official rootfs has it).
+# lomiri-messaging-app: minimum window height, so the message field stays above the keyboard (070, custom; drop it when UBports lowers the value).
 # package	version	architecture	sha256	origin
 lomiri	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	all	4707b73cd2a9bee55e375169a6c9b35a9f4477f60fe064ff5cb8da5fc7bd935b	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
 lomiri-common	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	all	e46af4c4dab3ab7312abd73e6faf2d225cccf0e6b0a78d804ddb942038479f9f	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
 lomiri-greeter	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	all	66973af85b576b5efe1394b23a556a17da44475132c3dce49a4c7e801dc0d30e	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
 lomiri-qt5-mir2	0.6.90+0~20261221160555.570+ubports26.04.1~1.gbpbc4949+a50mr387.1	arm64	8bdfd8e39f0d39d32fc62fa050982c299d2578af8f109800db3ba43fc2cc2ea0	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52291280173
+lomiri-messaging-app	2.1.1+0~20261109205846.103+ubports26.04.1~1.gbpa2d7a6+a50minheight.1	arm64	9ac3cd07d6b0ad41b5bc8d717283f124970f9075505136efd8990964afa6b4e5	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52587504138
 tar	1.35+dfsg-4ubuntu0.5+a50openat2.1	arm64	aaf1947562d78f3bcabfcff40625ea481a970f3da7d68a172c4ebf2ff4bfd337	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/51361059288
 waydroid	1.6.3-0ubports1~20260917185450.14~7ebfea8+ubports26.04.1+a50singleinstance.2+fdclose.1+notif.1	all	6e125b39c03d8fc4a38898d9f54780c2fd969b3ffa420848c40e50ca4fdcad6d	https://github.com/sadatdaniel/a50-ubuntu-touch/actions/runs/52558220417
