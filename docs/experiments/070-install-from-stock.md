@@ -315,7 +315,7 @@ Building needs about 15 GB of free space on the PC: Docker's disk file grew by t
 
 | Seen in the logs | Result |
 |---|---|
-| Hotspot over mobile data | pass: two sessions, about 8.6 h, about 4.5 GB passed on; battery about 7 to 8 % an hour |
+| Hotspot over mobile data | pass: two sessions, about 8.6 h, about 4.5 GB passed on; battery about 8 to 9 % an hour, about 17 % an hour from 19:49 to 21:05 |
 | Sleep on Wi-Fi, 01:00 to 11:00 | pass: 95 % asleep, 30 to 65 wakes an hour, battery 99 % to 94 % from 00:24 to 09:51 |
 | Sleep with Wi-Fi on but no network, 14:05 to 15:22 | **weak:** woke about every 10 s (409 sleeps in the 14:00 hour, 78 % asleep), battery about 4.5 % an hour |
 | Touchscreen switch | off with the display off; use after unlocking not confirmed by the owner yet |
