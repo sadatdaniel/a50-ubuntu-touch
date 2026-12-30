@@ -311,9 +311,22 @@ unchanged. Up after 30 s, `build_number` 11, no crash, Wi-Fi reconnected, modem 
 mounts and test files are gone. Open: the owner uses each fix once from the image.
 Building needs about 15 GB of free space on the PC: Docker's disk file grew by that much and filled the disk to 16 MB.
 
+**First day, checked 30 December 21:45:** up 24.5 h, no crash, no service restarted; only avahi failed (known).
+
+| Seen in the logs | Result |
+|---|---|
+| Hotspot over mobile data | pass: two sessions, about 8.6 h, about 4.5 GB passed on; battery about 7 to 8 % an hour |
+| Sleep on Wi-Fi, 01:00 to 11:00 | pass: 95 % asleep, 30 to 65 wakes an hour, battery 99 % to 94 % from 00:24 to 09:51 |
+| Sleep with Wi-Fi on but no network, 14:05 to 15:22 | **weak:** woke about every 10 s (409 sleeps in the 14:00 hour, 78 % asleep), battery about 4.5 % an hour |
+| Touchscreen switch | off with the display off; use after unlocking not confirmed by the owner yet |
+
+The cause of the frequent wakes is not known. That window differed from the night in two ways: Wi-Fi had no network to join, and mobile data was in use.
+Next check, unplugged and without hotspot: 15 minutes with Wi-Fi off, then 15 minutes with mobile data off. No Android figure to compare with.
+Not used on beta 7 yet, so still open: Messaging and SMS, calls, Waydroid, forgetting the Wi-Fi network and adding it again.
+
 ## Next
 
-0. Beta 7 is on the phone. Owner tests: Messaging, Waydroid sound and notifications, touch after display off, SMS; forget the Wi-Fi network and add it again (same path as on a new phone), panel, hotspot, sleep.
+0. Beta 7 is on the phone. Owner tests: Messaging, Waydroid sound and notifications, touch after display off, SMS; forget the Wi-Fi network and add it again (same path as on a new phone), panel. Then the frequent wakes with Wi-Fi on and no network.
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
