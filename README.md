@@ -7,9 +7,14 @@ ports: a [`deviceinfo`](deviceinfo), an [`overlay/`](overlay) and
 This is an unofficial port by one person, not made or supported by the UBports Foundation or Samsung. **It is
 developed with the help of AI (Claude)** and tested by hand on one phone.
 
-> **Beta, not published yet.** Do not use the zips from September 2026 in Releases: they are an older layout and were
-> never tested on a phone. The install steps below are **not tested from Samsung's firmware yet**
-> ([070](docs/experiments/070-install-from-stock.md)).
+> **Beta:** [beta 7, 29 December 2026](https://github.com/sadatdaniel/a50-ubuntu-touch/releases/tag/26.04-1.x-2026-12-29-beta7).
+> The install steps below are **not tested straight from Samsung's firmware yet**: the test phone came from a LineageOS generic
+> system image ([070](docs/experiments/070-install-from-stock.md)). Do not use the zips from September 2026: they are an older
+> layout and were never tested on a phone.
+
+| Home | Launcher | Apps | OpenStore |
+|---|---|---|---|
+| <img src="docs/screenshots/home.png" width="190" alt="Home screen with clock and circle"> | <img src="docs/screenshots/launcher.png" width="190" alt="Launcher on the left edge"> | <img src="docs/screenshots/apps.png" width="190" alt="App list with Waydroid"> | <img src="docs/screenshots/openstore.png" width="190" alt="OpenStore start page"> |
 
 ## Device
 
@@ -28,12 +33,15 @@ developed with the help of AI (Claude)** and tested by hand on one phone.
 | Feature | State |
 |---|---|
 | Start, display, touch, Restart, Power off | works |
-| Wi-Fi | works; hotspot only while not connected to a Wi-Fi network |
+| Wi-Fi | works; uses more battery while it is on and no known network is near |
+| Mobile data, hotspot | works; hotspot only while not connected to a Wi-Fi network |
+| Calls, SMS | works; calls last checked on beta 6 |
 | Sound: speaker, microphone | works |
 | Camera: photo, video | works; sound in videos is dull (a limit of Ubuntu Touch's camera, all devices) |
 | Sleep, alarm from sleep | works |
 | Waydroid (Android apps) | works; stayed on its loading screen once, `waydroid session stop` and opening it again helped |
-| Calls, SMS, mobile data, GPS, Bluetooth music, hotspot, file transfer over USB | worked on earlier builds, not checked again on this beta |
+| GPS, Bluetooth music, file transfer over USB | worked on earlier builds, not checked again on this beta |
+| Charging | works; the time until fully charged is wrong |
 | Bluetooth calls, wired headphones, VoLTE, NFC | untested |
 | Updates from Settings | not available: needs an official UBports port. Install a newer zip instead |
 | Fingerprint reader | not supported, not planned |
@@ -54,6 +62,9 @@ You need a computer with `adb` and these files:
 
 Check it in Settings, About phone, Software information. **Coming from LineageOS or another ROM, always install Samsung's
 firmware first:** other ROMs replace `vendor`, which this port needs and does not write.
+
+**Exception:** a generic system image (GSI, for example LineageOS) on Samsung's own Android 11 `vendor`, with TWRP already
+working. The test phone started like this: go straight to step 4. The installer refuses any other `vendor` before it writes.
 
 ```sh
 samloader download --model SM-A505F --region YOUR_REGION     # for example INS
@@ -135,4 +146,4 @@ Z Fold3 ports, [LineageOS](https://lineageos.org), [Waydroid](https://waydro.id)
 
 ## License
 
-GPL-2.0, like the kernel.
+[GPL-2.0](LICENSE), like the kernel.
