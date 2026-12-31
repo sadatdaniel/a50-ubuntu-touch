@@ -329,9 +329,14 @@ the ear), touch and battery. The logs show no Messaging, dialer or Waydroid star
 and the hotspot on without a break since 30 December 15:22. So the first four are counted for beta 6 with the trial copies; two SMS arrived on beta 7.
 The battery comparison is still open, and so is forgetting and adding the Wi-Fi network.
 
+**31 December, 22:25, owner present, PASS:** network forgotten and added again (`connection-delete`, then `connection-add-activate`): saved for `wlan0`, connected after
+12 s. Messaging: owner reports that it works, field above the keyboard. Waydroid: window after 6 s, Android ready after 42 s, owner reports that it works. No crash, no restarted service.
+OpenStore stayed on its loading screen once: opened 15 s before the hotspot was switched off and 23 s before Wi-Fi was up; fine after closing and opening it again.
+The phone reached its server in 2.2 s meanwhile, so probably the app does not repeat a request lost in a network change (not proven).
+
 ## Next
 
-0. Beta 7 is on the phone. Owner tests: Messaging, Waydroid sound and notifications, touch after display off, SMS; forget the Wi-Fi network and add it again (same path as on a new phone), panel. Then the frequent wakes with Wi-Fi on and no network.
+0. Beta 7 is on the phone. Still to try from the image: SMS out, a call, Waydroid sound and notifications. Then the frequent wakes with Wi-Fi on and no network.
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
