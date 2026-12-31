@@ -324,6 +324,11 @@ The cause of the frequent wakes is not known. That window differed from the nigh
 Next check, unplugged and without hotspot: 15 minutes with Wi-Fi off, then 15 minutes with mobile data off. No Android figure to compare with.
 Not used on beta 7 yet, so still open: Messaging and SMS, calls, Waydroid, forgetting the Wi-Fi network and adding it again.
 
+**31 December, 22:00:** up 48 h, still no crash and no restarted service. The owner answers yes to Messaging, Waydroid, call (sound both ways, display off at
+the ear), touch and battery. The logs show no Messaging, dialer or Waydroid start on beta 7 (the check does find them on beta 6), no call and no sent SMS,
+and the hotspot on without a break since 30 December 15:22. So the first four are counted for beta 6 with the trial copies; two SMS arrived on beta 7.
+The battery comparison is still open, and so is forgetting and adding the Wi-Fi network.
+
 ## Next
 
 0. Beta 7 is on the phone. Owner tests: Messaging, Waydroid sound and notifications, touch after display off, SMS; forget the Wi-Fi network and add it again (same path as on a new phone), panel. Then the frequent wakes with Wi-Fi on and no network.

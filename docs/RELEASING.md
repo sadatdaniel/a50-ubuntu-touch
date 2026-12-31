@@ -1,7 +1,7 @@
 # Cutting a release
 
 26 December 2026: the zip installs the **system-partition** layout, the same one the
-OTA updates use. It has not been installed on a phone yet.
+OTA updates use. On a phone since 27 December ([069](experiments/069-beta-zip.md)). The betas ship only the normal zip.
 
 A release of this port is **one file**: a recovery-flashable zip that installs
 a boot image and a rootfs and nothing else. This file is how it is built, what
