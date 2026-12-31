@@ -23,6 +23,7 @@ they are notes for the owner. Status column is updated when posted.
 | 13 | adaptation build tools: recovery DTBO dropped for boot header version 1 | draft (MR) |
 | 14 | lxc-android-config: `zram-touch.service` never starts | draft (issue/MR) |
 | 15 | lomiri-messaging-app: minimum size 300 x 600 keeps the message field behind the keyboard | no active report on 29 December; the owner may write a new issue in their own words, AI help named; facts in [070](experiments/070-install-from-stock.md) |
+| 16 | XDA: release thread in the A50 ROM section | **AI-written posts are banned** ([rule 15](https://xdaforums.com/t/xda-developers-forum-rules.4200559/), read 31 December); one moderator also objects to fully AI-made ROMs. Owner asks a moderator first, then writes the thread in their own words. No Ubuntu Touch thread for the A50 found |
 
 ---
 
