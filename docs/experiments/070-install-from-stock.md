@@ -299,7 +299,7 @@ Package built ([run 52587504138](https://github.com/sadatdaniel/a50-ubuntu-touch
 [Patch](../../scripts/experiments/messaging-minimum-height.patch), [package build](../../scripts/experiments/build-messaging-package.sh). Remove it when UBports lowers the value.
 **Call:** made by the owner on beta 6; sound quality and the display at the ear not confirmed yet.
 
-### Beta 7, 29 December: installed over beta 6, starts cleanly; owner tests open
+### Beta 7, 29 December: installed over beta 6, published 31 December
 
 Commit `9887261`, `build_number` 11, `ubuntu-touch-a50-26.04-1.x-2026-12-29-beta7.zip`, sha256
 `bf8b3254970a86b37e3109c9d589ff697816e887ccb1cf4a7ca1ebcfaabc6b23`. Same kernel, GSI and rootfs as beta 6. New: touchscreen off with the display,
@@ -334,10 +334,14 @@ The battery comparison is still open, and so is forgetting and adding the Wi-Fi 
 OpenStore stayed on its loading screen once: opened 15 s before the hotspot was switched off and 23 s before Wi-Fi was up; fine after closing and opening it again.
 The phone reached its server in 2.2 s meanwhile, so probably the app does not repeat a request lost in a network change (not proven).
 
+**Published 31 December, about 22:40, with the owner's OK:** [pre-release](https://github.com/sadatdaniel/a50-ubuntu-touch/releases/tag/26.04-1.x-2026-12-29-beta7) with the zip, `vbmeta.img` and `SHA256SUMS`, tag on
+`9887261`. The two new packages and `boot-rtc-sync.img` are in `inputs-20261223`; the seven September releases are pre-releases now. Checked without a login:
+all links, the README pictures and the hashes of the small files. The whole `fetch-release-inputs.sh` was not run again.
+
 ## Next
 
 0. Beta 7 is on the phone. Still to try from the image: SMS out, a call, Waydroid sound and notifications. Then the frequent wakes with Wi-Fi on and no network.
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
    This erases the phone and replaces the test phone's changed partitions.
 
-Until step 1 passes, the zip must not be published as installable from stock.
+Until step 1 passes, README and release must keep saying that installing from stock is untested.

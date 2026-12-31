@@ -18,7 +18,7 @@ then: stability work and the TWRP zip.
 **On the phone since 29 December:** beta 7 of the TWRP zip (`build_number` 11, daily of
 23 December, kernel `c8693ff4…`), Samsung's original `vendor` and **TWRP on the recovery partition**, so OTA updates need the
 UBports recovery (`b2c75255…`) back first. Known issue: dull sound in videos, upstream. Tests and way back:
-[069](experiments/069-beta-zip.md). **Before publishing:** the phone was never reset to Samsung's firmware, so installing from stock is unproven:
+[069](experiments/069-beta-zip.md). **[Beta 7 is published](https://github.com/sadatdaniel/a50-ubuntu-touch/releases/tag/26.04-1.x-2026-12-29-beta7) since 31 December** as a pre-release, with `vbmeta.img`; no release is marked "Latest". The phone was never reset to Samsung's firmware, so installing from stock is unproven, and the release says so:
 [070](experiments/070-install-from-stock.md). Since beta 3 the zip brings its own `dtb`, stops two Knox services and refuses other
 ROMs' vendor; beta 4 adds the zram swap that used to come from Mint's `vendor` files; beta 5 adds UBports' open fix for Restart and Power off.
 Our own `vbmeta.img` is on the phone since 28 December and works. **Clean install of beta 5
