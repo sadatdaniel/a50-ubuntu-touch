@@ -268,7 +268,7 @@ package build are in `cb6bdd3` for an upstream report.
 **Wrong "minutes until full" on the lock screen: cause found, not fixed.** The kernel reports `current_now` in mA; the kernel documentation and
 UPower expect µA. UPower discards the tiny value and guesses from the charge level: within 50 seconds it went from 8.3 hours to 33 minutes to
 24.9 hours, at a steady 1 A. The kernel's own estimate was 70 minutes. All eight other UBports Samsung ports whose `sec_battery.c` was read report mA
-too, so there is no ready-made fix. Correct place: `POWER_SUPPLY_PROP_CURRENT_NOW` and `_AVG` in `sec_battery.c`, times 1000 (needs a new kernel).
+too. The sister chip's kernel has the fix ([071](071-charging-time-and-wakes.md)). Correct place: `POWER_SUPPLY_PROP_CURRENT_NOW` and `_AVG` in `sec_battery.c`, times 1000 (needs a new kernel).
 
 **Crackling at the start of Waydroid sounds, fine later: fixed, tested on the phone, not in a zip yet.** PulseAudio's debug log during the fault: Waydroid's stream was opened 424
 times in under eight minutes, up to 5 times a second, almost every one after an underrun. Waydroid asks for a 21 ms buffer (1024 frames; its source intends 4 x 1024, but passes one
@@ -340,8 +340,10 @@ all links, the README pictures and the hashes of the small files. The whole `fet
 
 ## Next
 
-0. Beta 7 is on the phone. Still to try from the image: SMS out, a call, Waydroid sound and notifications. Then the frequent wakes with Wi-Fi on and no network.
+0. Beta 7 is on the phone. Still to try from the image: SMS out, a call, Waydroid sound and notifications. Then the wake test and the kernel with
+   the charging time fix, both prepared in [071](071-charging-time-and-wakes.md).
 1. **Test on the phone, owner present and with their OK:** Samsung's firmware, then the README word for word.
-   This erases the phone and replaces the test phone's changed partitions.
+   This erases the phone and replaces the test phone's changed partitions. Do it with the version meant to become stable, so it is needed only once.
+   The unpacked firmware needs roughly 5 GB on the PC (estimate).
 
 Until step 1 passes, README and release must keep saying that installing from stock is untested.

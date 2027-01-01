@@ -25,7 +25,8 @@ Our own `vbmeta.img` is on the phone since 28 December and works. **Clean instal
 the same day: works except Wi-Fi**, saved for the wrong device (`p2p0`); fixed in beta 6, installed over it the same evening.
 **Beta 7 is on the phone since 29 December, 21:13** (`build_number` 11, `bf8b3254…`, way back beta 6): touchscreen off with the display (tested), Waydroid notifications and Waydroid sound (both tested), message field above the keyboard (Messaging package, tested as a copy); details and the
 wrong charging time: "Reported by the owner on beta 6" in 070.
-Next: the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
+Next: two short tests prepared on 1 January 2027, the causes of the frequent wakes and a kernel with the charging time fix
+([071](experiments/071-charging-time-and-wakes.md)); then the test from Samsung's firmware with the README word for word ("Next" in 070). Results and way back in 070. Do not use the official daily of 26 December: Lomiri
 does not start in it.
 
 ## Phone, 23 December
